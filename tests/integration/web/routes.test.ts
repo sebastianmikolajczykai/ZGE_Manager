@@ -44,6 +44,16 @@ describe('web routes', () => {
       }).toString(),
     });
 
+  describe('formularz wysłany bez pól', () => {
+    it('pokazuje polski komunikat zamiast błędu programu', async () => {
+      await createOrder();
+      const res = await app.inject({ method: 'POST', url: '/zlecenia/1/kroki/1/zrobione' });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toContain('Wybierz, kto wykonał czynność');
+      expect(res.body).not.toContain('Cannot read properties');
+    });
+  });
+
   describe('osoby w zleceniu i filtr „Moje”', () => {
     const post = (url: string, fields: Record<string, string>) =>
       app.inject({ method: 'POST', url, headers: FORM, payload: new URLSearchParams(fields).toString() });
