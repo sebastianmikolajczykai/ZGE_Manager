@@ -52,6 +52,10 @@ export function buildApp({
   calendarAutoSync = false,
 }: AppDeps): FastifyInstance {
   const app = Fastify({ logger: false });
+  // Formularz bez żadnego pola nie ma treści: ekrany dostają wtedy pusty formularz i zwykły polski komunikat.
+  app.addHook('preHandler', async (req) => {
+    if (req.method === 'POST' && req.body == null) req.body = {};
+  });
 
   const workTypes = new WorkTypeRepository(db);
   const people = new PeopleRepository(db);

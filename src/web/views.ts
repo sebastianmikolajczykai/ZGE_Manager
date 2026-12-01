@@ -830,8 +830,15 @@ if (ask) document.querySelectorAll(askAll ? '.detail form.people' : '.detail for
     ask.showModal();
   });
 });
+// Wpisany, a jeszcze niezapisany tekst w formularzu (np. notatka z rozmowy): odświeżenie by go skasowało.
+function hasUnsavedText() {
+  return Array.prototype.some.call(document.querySelectorAll('form textarea, form input[type=text], form input:not([type])'), function (f) {
+    return f.value !== f.defaultValue;
+  });
+}
 setInterval(function () {
   var busy = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (hasUnsavedText()) return;
   var openForm = document.querySelector('details[open]:not(.fold)');
   var searching = document.getElementById('szukaj') && document.getElementById('szukaj').value;
   var asking = document.querySelector('dialog[open]');
