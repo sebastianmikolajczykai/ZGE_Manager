@@ -76,22 +76,24 @@ export function workTypeEditor(state: EditorState): SafeHtml {
       <button class="default-submit" name="op" value="noop" tabindex="-1" aria-hidden="true">Odśwież</button>
       <label class="wt-name">Nazwa rodzaju pracy <input name="workTypeName" value="${draft.name}" /></label>
       <input type="hidden" name="stepCount" value="${draft.steps.length}" />
-      <table class="steps-editor">
-        <thead>
-          <tr>
-            <th>Nr</th>
-            <th>Krok</th>
-            <th>Rodzaj</th>
-            <th>Limit (dni rob.)</th>
-            <th>Razem z poprzednim</th>
-            <th>Zapłata</th>
-            <th>Kolejność</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${draft.steps.map((s, i) => stepRow(s, i + 1, draft.steps.length))}
-        </tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="steps-editor">
+          <thead>
+            <tr>
+              <th>Nr</th>
+              <th>Krok</th>
+              <th>Rodzaj</th>
+              <th>Limit (dni rob.)</th>
+              <th>Razem z poprzednim</th>
+              <th>Zapłata</th>
+              <th>Kolejność</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${draft.steps.map((s, i) => stepRow(s, i + 1, draft.steps.length))}
+          </tbody>
+        </table>
+      </div>
       <label class="choice"
         ><input type="radio" name="payment" value="" ${draft.steps.some((s) => s.payment) ? '' : 'checked'} />
         Bez kroku zapłaty</label

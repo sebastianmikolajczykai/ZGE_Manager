@@ -44,6 +44,12 @@ describe('parseOrderInput', () => {
     expect(() => parseOrderInput({ ...valid, pricePln })).toThrow(/cen/i);
   });
 
+  it('does not show „NaN” to the user when the price is not a number (e.g. typed „abc”)', () => {
+    expect(() => parseOrderInput({ ...valid, pricePln: Number.NaN })).toThrow(
+      'Nieprawidłowa cena: wpisz samą kwotę w zł, np. 1500 lub 1500,50',
+    );
+  });
+
   it('accepts a price with grosze', () => {
     expect(parseOrderInput({ ...valid, pricePln: 2500.5 }).pricePln).toBe(2500.5);
   });
