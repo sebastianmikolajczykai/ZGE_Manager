@@ -22,6 +22,7 @@ import type { WorkTypeHistoryEntry } from '../modules/work-types/work-type-admin
 import { workTypesSection } from './work-type-views.js';
 import { messageSettingsSection, type MessageSettingsView } from './message-views.js';
 import { calendarSection } from './calendar-sync-views.js';
+import { soundSection } from './plan-views.js';
 import type { SyncStatus } from '../modules/calendar-sync/calendar-sync-service.js';
 
 /** Potwierdzenie po zapisie: ile pól się zmieniło i kto zapisał. */
@@ -66,7 +67,8 @@ export function settingsPage(people: Person[], view: SettingsView, error: string
     <nav class="settings-nav" aria-label="Sekcje ustawień">
       <a href="#kolory">🎨 Kolory i przypomnienia</a><a href="#rodzaje-prac">🧭 Rodzaje prac</a
       ><a href="#dni-wolne">🏖 Dni wolne</a><a href="#wiadomosc">✉️ Wiadomość SMS</a
-      ><a href="#kalendarz">📅 Kalendarz Google</a><a href="#osoby">👥 Osoby</a>
+      ><a href="#kalendarz">📅 Kalendarz Google</a><a href="#dzwiek">🔊 Dźwięk</a
+      ><a href="#osoby">👥 Osoby</a>
     </nav>
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
     <h3 id="kolory">Kolory i przypomnienia</h3>
@@ -80,6 +82,7 @@ export function settingsPage(people: Person[], view: SettingsView, error: string
     ${fold('settings-history', `Historia zmian ustawień (${view.history.length})`, historyList(view.history))}
     ${workTypesSection(view.workTypes, view.workTypeHistory)} ${daysOffSection(view.daysOff, people)}
     ${messageSettingsSection(view.message, people)} ${calendarSection(view.calendar, people)}
+    ${soundSection()}
     <h3 id="osoby">Osoby (przyciski „kto zrobił”)</h3>
     <ul class="people-list">
       ${people.map(

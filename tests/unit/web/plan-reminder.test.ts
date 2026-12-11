@@ -15,4 +15,13 @@ describe('przypomnienie „Plan na dziś” co 15 minut', () => {
   it('remembers the last reminder in the browser, so the 60-second page refresh does not restart the count', () => {
     expect(page).toContain("localStorage.getItem('zge:plan-ostatnio')");
   });
+
+  it('beeps with each reminder unless the sound is switched off in this browser', () => {
+    expect(page).toContain("'zge:plan-dzwiek'");
+    expect(page).toContain('AudioContext');
+  });
+
+  it('unlocks the sound on the first click or key press (browsers block sound before that)', () => {
+    expect(page).toMatch(/\['pointerdown', 'keydown'\]/);
+  });
 });
