@@ -25,7 +25,8 @@ export function paymentMessage(
   settings: MessageSettings,
 ): string | null {
   if (settings.bankAccount === '') return null;
-  const work = `pracy „${workTypeName}” (${order.town}${order.plot ? `, dz. ${order.plot}` : ''})`;
+  const place = [order.town, order.plot ? `dz. ${order.plot}` : ''].filter((part) => part !== '').join(', ');
+  const work = `pracy „${workTypeName}”${place ? ` (${place})` : ''}`;
   const opening =
     order.pricePln === null
       ? `Dzień dobry, informujemy o zakończeniu ${work}.`

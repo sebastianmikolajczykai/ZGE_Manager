@@ -1,3 +1,4 @@
+import { NO_CLIENT_NAME } from '../orders/order-input.js';
 import type { AppDatabase } from '../../db.js';
 import type { LocalDate } from '../urgency/day-counter.js';
 
@@ -75,7 +76,7 @@ export class StatsService {
     const paid = orders.filter((o) => o.paidOn !== null);
     const income = (list: OrderFacts[]) => roundPln(list.reduce((sum, o) => sum + (o.pricePln ?? 0), 0));
     return {
-      totalClients: new Set(orders.map(clientKey)).size,
+      totalClients: new Set(orders.filter(hasClient).map(clientKey)).size,
       totalOrders: orders.length,
       incomeTotalPln: income(paid),
       incomeThisMonthPln: income(paid.filter((o) => monthOf(o.paidOn as LocalDate) === thisMonth)),
@@ -89,7 +90,7 @@ export class StatsService {
   /** Lista klientów: liczba zleceń, suma zapłacona, pierwsze i ostatnie zlecenie (ostatnio aktywni na górze). */
   clients(): ClientStats[] {
     const byClient = new Map<string, ClientStats>();
-    for (const o of this.orderFacts()) {
+    for (const o of this.orderFacts().filter(hasClient)) {
       const key = clientKey(o);
       const known = byClient.get(key);
       const paid = o.paidOn !== null ? (o.pricePln ?? 0) : 0;
@@ -115,7 +116,8 @@ export class StatsService {
       closed_on: string | null;
     }[];
     const firstOrderOf = new Map<string, LocalDate>();
-    for (const o of orders) if (!firstOrderOf.has(clientKey(o))) firstOrderOf.set(clientKey(o), o.receivedOn);
+    for (const o of orders.filter(hasClient))
+      if (!firstOrderOf.has(clientKey(o))) firstOrderOf.set(clientKey(o), o.receivedOn);
     const accepted = offers.filter((f) => f.status === 'accepted' && f.closed_on !== null);
     const dates = [
       ...orders.map((o) => o.receivedOn),
@@ -185,6 +187,11 @@ interface OrderStatsRow {
  */
 function clientKey(o: { clientName: string }): string {
   return o.clientName.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pl');
+}
+
+/** Zlecenie zapisane bez imienia i nazwiska nie jest klientem (liczy się tylko w dochodzie i liczbie zleceń). */
+function hasClient(o: { clientName: string }): boolean {
+  return o.clientName !== NO_CLIENT_NAME;
 }
 
 function monthOf(date: LocalDate): Month {

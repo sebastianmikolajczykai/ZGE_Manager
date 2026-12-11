@@ -75,6 +75,14 @@ describe('StatsService (klienci i dochód w jednym miejscu)', () => {
     expect(stats.summary().totalClients).toBe(2);
   });
 
+  it('an order saved without a client name is not a client, but its payment counts as income', () => {
+    const id = order('', '', 900);
+    order('Ewa Przykładowa', '601 000 000', 800);
+    pay(id);
+    expect(stats.summary()).toMatchObject({ totalClients: 1, incomeTotalPln: 900 });
+    expect(stats.clients().map((c) => c.name)).toEqual(['Ewa Przykładowa']);
+  });
+
   it('the same name with a different phone number is still one client', () => {
     order('Jan Przykładowy', '600 100 200', 1000);
     order('Jan Przykładowy', '700 999 888', 500);

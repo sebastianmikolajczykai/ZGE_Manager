@@ -1,5 +1,5 @@
 import { html, type SafeHtml } from './html.js';
-import { formatDate, formatPrice } from './view-helpers.js';
+import { formatDate, formatPrice, phoneLink } from './view-helpers.js';
 import type { ClientStats, MonthStats, StatsSummary } from '../modules/stats/stats-service.js';
 
 const MONTH_NAMES = [
@@ -106,7 +106,7 @@ function clientsTable(clients: ClientStats[]): SafeHtml {
           (c) =>
             html`<tr>
               <td>${c.name}</td>
-              <td><a href="tel:${c.phone}">${c.phone}</a></td>
+              <td>${phoneLink(c.phone)}</td>
               <td class="num">${c.orders}</td>
               <td class="num">${formatPrice(c.paidPln)}</td>
               <td>${formatDate(c.firstOrderOn)}</td>

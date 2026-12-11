@@ -503,17 +503,25 @@ export class OrderService {
     }
   }
 
-  /** Czy w zleceniu nie odhaczono jeszcze żadnego kroku (wtedy wolno je usunąć przy cofnięciu przyjęcia oferty). */
+  /**
+   * Czy w zleceniu nie odhaczono jeszcze żadnego kroku ani nie dopisano notatki
+   * (wtedy wolno je usunąć przy cofnięciu przyjęcia oferty).
+   */
   isUntouched(orderId: number): boolean {
     const order = this.get(orderId);
-    return order !== null && order.steps.every((s) => s.status !== 'done');
+    const hasNotes =
+      this.db.connection.prepare('SELECT 1 FROM order_notes WHERE order_id = ? LIMIT 1').get(orderId) !==
+      undefined;
+    return order !== null && !hasNotes && order.steps.every((s) => s.status !== 'done');
   }
 
   /** Usuwa zlecenie razem z krokami i historią; tylko gdy nic w nim jeszcze nie zrobiono. */
   deleteUntouched(orderId: number): void {
     this.require(orderId);
     if (!this.isUntouched(orderId)) {
-      throw new Error(`W zleceniu nr ${orderId} odhaczono już krok, więc nie można go usunąć`);
+      throw new Error(
+        `W zleceniu nr ${orderId} odhaczono już krok albo dopisano notatkę, więc nie można go usunąć`,
+      );
     }
     this.inTransaction(() => {
       this.db.connection.prepare('UPDATE offers SET order_id = NULL WHERE order_id = ?').run(orderId);

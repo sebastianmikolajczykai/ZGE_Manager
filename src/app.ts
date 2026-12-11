@@ -11,6 +11,7 @@ import { WorkTypeRepository } from './modules/work-types/work-type-repository.js
 import { DEFAULT_WORK_TYPES } from './modules/work-types/default-work-types.js';
 import { WorkTypeAdmin } from './modules/work-types/work-type-admin.js';
 import { OrderService } from './modules/orders/order-service.js';
+import { OrderNotes } from './modules/orders/order-notes.js';
 import { BoardService } from './modules/board/board-service.js';
 import { PeopleRepository } from './modules/people/people-repository.js';
 import { OfferService } from './modules/offers/offer-service.js';
@@ -101,6 +102,7 @@ export function buildApp({
 
   registerRoutes(app, {
     orders,
+    notes: new OrderNotes(db, today),
     board,
     people,
     workTypes,

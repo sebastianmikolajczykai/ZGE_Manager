@@ -5,6 +5,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { BoardService } from '../modules/board/board-service.js';
 import type { OrderService, PeopleAssignment } from '../modules/orders/order-service.js';
 import type { OrderInput } from '../modules/orders/order-input.js';
+import type { OrderNotes } from '../modules/orders/order-notes.js';
 import type { PeopleRepository } from '../modules/people/people-repository.js';
 import type { WorkTypeRepository } from '../modules/work-types/work-type-repository.js';
 import type { LocalDate } from '../modules/urgency/day-counter.js';
@@ -42,6 +43,7 @@ import type { CalendarSyncService } from '../modules/calendar-sync/calendar-sync
 
 export interface WebServices {
   orders: OrderService;
+  notes: OrderNotes;
   board: BoardService;
   people: PeopleRepository;
   workTypes: WorkTypeRepository;
@@ -123,6 +125,7 @@ export function registerRoutes(app: FastifyInstance, s: WebServices): void {
     s.orders.setMeasurementDate(o, f.measurementOn ?? '', who),
   );
   orderAction('/zlecenia/:id/numer', (o, _p, who, f) => s.orders.setOrderNumber(o, f.orderNumber ?? '', who));
+  orderAction('/zlecenia/:id/notatki', (o, _p, who, f) => s.notes.add(o, f.text ?? '', who));
   orderAction('/zlecenia/:id/cofnij', (o, _p, who) => s.orders.undoLastStep(o, who));
   orderAction('/zlecenia/:id/osoby', (o, _p, who, f) => s.orders.assignPeople(o, toAssignment(f), who));
   registerHistoryUndo(app, s);
@@ -347,6 +350,7 @@ function renderBoard(
       s.orders.undoableEntryIds(orderId),
       active?.payment ? paymentMessageBox(paymentText(s, order), order.phone) : null,
       stepColours,
+      s.notes.list(orderId),
     );
   }
   return s.pages.send(

@@ -1,7 +1,7 @@
 import { DayCounter, type LocalDate } from '../urgency/day-counter.js';
-import { optional, parsePhone, parsePrice, required } from '../common/form-fields.js';
+import { optional, parsePhone, parsePrice } from '../common/form-fields.js';
 
-/** Dane zlecenia wpisywane przy dodawaniu. */
+/** Dane zlecenia wpisywane przy dodawaniu. Klient, telefon i miejscowość mogą zostać puste. */
 export interface OrderInput {
   clientName: string;
   phone: string;
@@ -19,6 +19,12 @@ export interface OrderInput {
   orderNumber?: string | null;
 }
 
+/**
+ * Imię i nazwisko zapisywane, gdy pole „Klient” zostało puste (od 11.12.2026 nic w formularzu nie jest obowiązkowe).
+ * Baza wymaga niepustej nazwy klienta, a ten napis od razu mówi, czego brakuje.
+ */
+export const NO_CLIENT_NAME = 'Klient nie podany';
+
 /** Najdłuższy numer zlecenia (żeby zmieścił się na karcie i monitorze). */
 export const MAX_ORDER_NUMBER_LENGTH = 40;
 
@@ -27,9 +33,9 @@ const dateChecker = new DayCounter('calendar');
 /** Sprawdza i porządkuje dane zlecenia; rzuca czytelny błąd przy złych danych. */
 export function parseOrderInput(raw: OrderInput): OrderInput {
   return {
-    clientName: required(raw.clientName, 'Klient'),
-    phone: parsePhone(raw.phone),
-    town: required(raw.town, 'Miejscowość'),
+    clientName: optional(raw.clientName) ?? NO_CLIENT_NAME,
+    phone: optional(raw.phone) === null ? '' : parsePhone(raw.phone),
+    town: optional(raw.town) ?? '',
     workTypeId: parseWorkTypeId(raw.workTypeId),
     plot: optional(raw.plot),
     office: optional(raw.office),

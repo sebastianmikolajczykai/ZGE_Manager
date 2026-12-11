@@ -100,6 +100,45 @@ describe('web routes', () => {
     });
   });
 
+  describe('pola opcjonalne i notatki (uwagi z 11.12)', () => {
+    const post = (url: string, fields: Record<string, string>) =>
+      app.inject({ method: 'POST', url, headers: FORM, payload: new URLSearchParams(fields).toString() });
+
+    it('the new order form requires nothing to be typed', async () => {
+      const form = (await app.inject({ method: 'GET', url: '/zlecenia/nowe' })).body;
+      expect(form).not.toMatch(/<(input|textarea)[^>]*required/);
+      expect(form).toMatch(/Klient <small>\(opcjonalnie\)<\/small>/);
+      expect(form).toMatch(/Telefon <small>\(opcjonalnie\)<\/small>/);
+      expect(form).toMatch(/Miejscowość <small>\(opcjonalnie\)<\/small>/);
+    });
+
+    it('an order saved with client, phone and town left empty opens on the board', async () => {
+      const res = await createOrder({ clientName: '', phone: '', town: '', measurementOn: '' });
+      expect(res.statusCode).toBe(303);
+      const card = (await app.inject({ method: 'GET', url: res.headers.location as string })).body;
+      expect(card).toContain('Klient nie podany');
+    });
+
+    it('a note is added from the card and shown with the person', async () => {
+      const res = await createOrder();
+      const id = /zlecenie=(\d+)/.exec(res.headers.location as string)?.[1];
+      const saved = await post(`/zlecenia/${id}/notatki`, { text: 'Oddzwonić po 16', person: 'Anna' });
+      expect(saved.statusCode).toBe(303);
+      expect(saved.headers.location).toBe(`/?zlecenie=${id}`);
+      const card = (await app.inject({ method: 'GET', url: `/?zlecenie=${id}` })).body;
+      expect(card).toContain('Oddzwonić po 16');
+      expect(card).toMatch(/Anna/);
+    });
+
+    it('an empty note shows a readable error', async () => {
+      const res = await createOrder();
+      const id = /zlecenie=(\d+)/.exec(res.headers.location as string)?.[1];
+      const bad = await post(`/zlecenia/${id}/notatki`, { text: ' ', person: 'Anna' });
+      expect(bad.statusCode).toBe(400);
+      expect(bad.body).toContain('Wpisz treść notatki');
+    });
+  });
+
   it('board page lists the work type template and the people buttons', async () => {
     const res = await app.inject({ method: 'GET', url: '/zlecenia/nowe' });
     expect(res.statusCode).toBe(200);

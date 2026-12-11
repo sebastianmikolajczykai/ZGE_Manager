@@ -33,6 +33,15 @@ describe('paymentMessage: SMS do klienta po oddaniu pracy', () => {
     expect(message).toContain('pracy „Mapa” (Radłów) kwota');
   });
 
+  it('without a town (field left empty) there are no empty brackets', () => {
+    const message = paymentMessage({ ...order, town: '', plot: null }, 'Mapa', {
+      bankAccount: ACCOUNT,
+      reviewLink: '',
+    });
+    expect(message).toContain('pracy „Mapa” kwota');
+    expect(message).not.toContain('()');
+  });
+
   it('without a price there is no amount, only the information that the work is finished', () => {
     const message = paymentMessage({ ...order, pricePln: null }, 'Mapa', {
       bankAccount: ACCOUNT,
