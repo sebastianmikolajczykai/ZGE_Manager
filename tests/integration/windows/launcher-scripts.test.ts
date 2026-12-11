@@ -13,6 +13,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const TEST_PORT = '3987';
 const STARTUP_TIMEOUT_MS = 180_000;
 let runCount = 0;
+const ICONS = ['ZGE Menedzer.lnk', 'ZGE uruchom ponownie.lnk', 'ZGE zamknij.lnk'];
 
 /** Uruchamia plik .bat; zwraca kod wyjścia i to, co plik wypisał (do diagnozy w CI). */
 function runScript(name: string, env: NodeJS.ProcessEnv): { status: number | null; output: string } {
@@ -58,7 +59,9 @@ describe.runIf(process.platform === 'win32')('pliki Windows: uruchomienie, kopia
       ZGE_BEZ_PRZEGLADARKI: '1',
       ZGE_BEZ_PAUZY: '1',
       ZGE_TEST_DIR: dir,
+      ZGE_PULPIT: path.join(dir, 'Pulpit'),
     };
+    mkdirSync(env.ZGE_PULPIT as string);
   });
 
   afterAll(() => {
@@ -71,6 +74,9 @@ describe.runIf(process.platform === 'win32')('pliki Windows: uruchomienie, kopia
     async () => {
       expectSuccess('Uruchom ZGE.bat', env);
       expect(await isRunning()).toBe(true);
+      // Pierwsze uruchomienie tworzy ikonki na pulpicie i zapisuje start w dzienniku.
+      expect(readdirSync(env.ZGE_PULPIT as string).sort()).toEqual(ICONS);
+      expect(readFileSync(path.join(REPO, 'dane', 'uruchomienia.log'), 'utf8')).toContain('start');
       expect(readdirSync(env.BACKUP_DIR as string)).toEqual([
         expect.stringMatching(/^zge-\d{4}-\d{2}-\d{2}\.db$/),
       ]);
@@ -95,11 +101,21 @@ describe.runIf(process.platform === 'win32')('pliki Windows: uruchomienie, kopia
     STARTUP_TIMEOUT_MS * 2,
   );
 
-  it('"Utwórz ikonki na pulpicie" puts the start and restart icons on the desktop', () => {
-    const desktop = path.join(dir, 'Pulpit');
+  it('"Ikonki na pulpicie" puts start, close and restart icons (with ZGE pictures) on the desktop', () => {
+    const desktop = path.join(dir, 'Pulpit-reczny');
     mkdirSync(desktop);
-    expectSuccess('Utwórz ikonki na pulpicie.bat', { ...env, ZGE_PULPIT: desktop });
-    expect(readdirSync(desktop).sort()).toEqual(['ZGE Menedzer.lnk', 'ZGE uruchom ponownie.lnk']);
+    expectSuccess('Ikonki na pulpicie.bat', { ...env, ZGE_PULPIT: desktop });
+    expect(readdirSync(desktop).sort()).toEqual(ICONS);
+    const icon = spawnSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-Command',
+        `(New-Object -ComObject WScript.Shell).CreateShortcut('${path.join(desktop, 'ZGE zamknij.lnk')}').IconLocation`,
+      ],
+      { encoding: 'utf8' },
+    ).stdout;
+    expect(icon).toMatch(/ikony\\zge-zamknij\.ico,0/);
   }, 60_000);
 
   it('"Włącz autostart" adds a shortcut to Windows startup and "Wyłącz autostart" removes it', () => {
@@ -115,6 +131,17 @@ describe.runIf(process.platform === 'win32')('pliki Windows: uruchomienie, kopia
 
     expectSuccess('Włącz autostart.bat', env);
     expect(existsSync(shortcut)).toBe(true);
+    // Z autostartu program czeka dłużej na start (Windows dopiero się uruchamia).
+    const args = spawnSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-Command',
+        `(New-Object -ComObject WScript.Shell).CreateShortcut('${shortcut}').Arguments`,
+      ],
+      { encoding: 'utf8' },
+    ).stdout;
+    expect(args.trim()).toBe('/autostart');
 
     expectSuccess('Wyłącz autostart.bat', env);
     expect(existsSync(shortcut)).toBe(false);

@@ -8,6 +8,8 @@ if not defined PORT set "PORT=3000"
 set "ADRES=http://localhost:%PORT%"
 rem Ile sekund czekac na start aplikacji (pierwszy start po wlaczeniu laptopa bywa wolny).
 set "MAKS_SEKUND=90"
+rem Z autostartu (po wlaczeniu komputera) czekamy dluzej: Windows dopiero sie uruchamia.
+if /i "%~1"=="/autostart" set "MAKS_SEKUND=300"
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -28,6 +30,12 @@ if not exist "node_modules\" (
 )
 
 if not exist "dane\" mkdir dane
+rem Dziennik uruchomien: gdyby program nie wstal, widac kiedy i skad go uruchamiano.
+>> "dane\uruchomienia.log" echo %date% %time% start %~1
+rem Ikonki na pulpicie tworza sie same przy pierwszym uruchomieniu (potem juz nie, gdyby ktos je skasowal celowo).
+if not exist "dane\ikonki-utworzone.txt" (
+  call "Ikonki na pulpicie.bat" /cicho >nul 2>nul && > "dane\ikonki-utworzone.txt" echo %date% %time%
+)
 echo Uruchamiam ZGE Menedzera...
 rem "node --import tsx" (a nie npx) zostawia oknu ten tytul.
 start "ZGE Menedzer - nie zamykaj tego okna" /min cmd /c "node --import tsx src/server.ts >> dane\serwer.log 2>&1"
@@ -40,6 +48,7 @@ curl.exe -s -f -o nul "%ADRES%/health"
 if not errorlevel 1 goto :otworz
 set /a SEKUNDY+=1
 if %SEKUNDY% lss %MAKS_SEKUND% goto :czekaj
+>> "dane\uruchomienia.log" echo %date% %time% nie wystartowala po %MAKS_SEKUND% s
 echo Aplikacja nie wystartowala. Szczegoly sa w pliku dane\serwer.log
 goto :blad
 
