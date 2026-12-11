@@ -8,6 +8,7 @@ import {
   personTag,
   rowClass,
   statusChip,
+  phoneLink,
 } from './view-helpers.js';
 import type {
   ClosedOfferRow,
@@ -127,7 +128,7 @@ export function offerDetail(
     </div>
     <dl>
       <dt>Telefon</dt>
-      <dd><a href="tel:${offer.phone}">${offer.phone}</a></dd>
+      <dd>${phoneLink(offer.phone)}</dd>
       <dt>Rodzaj pracy</dt>
       <dd>${workTypeName}</dd>
       ${
@@ -230,8 +231,12 @@ export function offerForm(
     <h2>Nowa oferta</h2>
     ${error ? html`<p class="error" role="alert">${error}</p>` : ''}
     <form method="post" action="/oferty" class="order-form">
-      <label>Klient <input name="clientName" required value="${v('clientName')}" /></label>
-      <label>Telefon <input name="phone" required inputmode="tel" value="${v('phone')}" /></label>
+      <label
+        >Klient <small>(opcjonalnie)</small> <input name="clientName" value="${v('clientName')}"
+      /></label>
+      <label
+        >Telefon <small>(opcjonalnie)</small> <input name="phone" inputmode="tel" value="${v('phone')}"
+      /></label>
       <label
         >Rodzaj pracy
         <select name="workTypeId">

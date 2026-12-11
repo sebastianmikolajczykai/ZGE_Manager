@@ -478,8 +478,22 @@ describe('karta zlecenia: brakujące dane klienta (pola opcjonalne od 11.12)', (
 
 describe('karta zlecenia: notatki do zlecenia', () => {
   const notes = [
-    { id: 2, writtenOn: '2026-12-11', person: 'Bartek', text: 'Klient prosi o telefon po 16' },
-    { id: 1, writtenOn: '2026-12-10', person: 'Łukasz', text: 'Granica do wznowienia' },
+    {
+      id: 2,
+      writtenOn: '2026-12-11',
+      person: 'Bartek',
+      text: 'Klient prosi o telefon po 16',
+      editedOn: '2026-12-11',
+      editedBy: 'Łukasz',
+    },
+    {
+      id: 1,
+      writtenOn: '2026-12-10',
+      person: 'Łukasz',
+      text: 'Granica do wznowienia',
+      editedOn: null,
+      editedBy: null,
+    },
   ];
 
   it('lists the notes with date and author, newest first', () => {
@@ -524,5 +538,76 @@ describe('karta zlecenia: notatki do zlecenia', () => {
   it('says there are no notes yet', () => {
     const page = orderDetail(order([step(1, 'active')]), 'Podział', null, [], PEOPLE).value;
     expect(page).toContain('Brak notatek');
+  });
+});
+
+describe('karta zlecenia: dane klienta do uzupełnienia później', () => {
+  it('offers filling in missing client data, with empty fields where nothing was typed', () => {
+    const page = orderDetail(
+      { ...order([step(1, 'active')]), clientName: 'Klient nie podany', phone: '', town: '' },
+      'Podział',
+      null,
+      [],
+      PEOPLE,
+    ).value;
+    expect(page).toContain('Uzupełnij dane klienta');
+    expect(page).toContain('action="/zlecenia/7/klient"');
+    expect(page).toMatch(/name="clientName"[^>]*value=""/);
+    expect(page).toMatch(/name="phone"[^>]*value=""/);
+    expect(page).toContain('Zapisz dane: Bartek');
+  });
+
+  it('offers changing complete data, prefilled with the current values', () => {
+    const page = orderDetail(
+      { ...order([step(1, 'active')]), plot: '12/3' },
+      'Podział',
+      null,
+      [],
+      PEOPLE,
+    ).value;
+    expect(page).toContain('Zmień dane klienta');
+    expect(page).toMatch(/name="clientName"[^>]*value="Klient \(przykład\)"/);
+    expect(page).toMatch(/name="plot"[^>]*value="12\/3"/);
+  });
+
+  it('describes the change in the history', () => {
+    const entry: HistoryEntry = {
+      id: 9,
+      reverted: false,
+      happenedOn: '2026-12-11',
+      person: 'Bartek',
+      action: 'client_set',
+      stepPosition: null,
+      stepName: null,
+      note: 'telefon: brak → 600 100 200',
+    };
+    const page = orderDetail(order([step(1, 'active')]), 'Podział', null, [entry], PEOPLE).value;
+    expect(page).toContain('Bartek: dane klienta (telefon: brak → 600 100 200)');
+  });
+});
+
+describe('karta zlecenia: poprawianie i usuwanie notatek', () => {
+  const note = {
+    id: 5,
+    writtenOn: '2026-12-10',
+    person: 'Bartek',
+    text: 'Stara treść',
+    editedOn: '2026-12-11',
+    editedBy: 'Bartek',
+  };
+  const page = orderDetail(order([step(1, 'active')]), 'Podział', null, [], PEOPLE, [], null, undefined, [
+    note,
+  ]).value;
+
+  it('says when and by whom a note was corrected', () => {
+    expect(page).toContain('poprawiona 11.12.2026 (Bartek)');
+  });
+
+  it('offers correcting the note (prefilled) and removing it with "Czy na pewno?"', () => {
+    expect(page).toContain('Popraw / usuń');
+    expect(page).toContain('action="/zlecenia/7/notatki/5/zmien"');
+    expect(page).toMatch(/<textarea\s+name="text"[^>]*>\s*Stara treść<\/textarea/);
+    expect(page).toMatch(/action="\/zlecenia\/7\/notatki\/5\/usun"[^>]*data-confirm="1"/);
+    expect(page).toContain('Usuń notatkę: Bartek');
   });
 });

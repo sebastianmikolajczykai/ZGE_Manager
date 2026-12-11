@@ -4,7 +4,7 @@ import { paymentText } from './unpaid-routes.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { BoardService } from '../modules/board/board-service.js';
 import type { OrderService, PeopleAssignment } from '../modules/orders/order-service.js';
-import type { OrderInput } from '../modules/orders/order-input.js';
+import { NO_CLIENT_NAME, type OrderInput } from '../modules/orders/order-input.js';
 import type { OrderNotes } from '../modules/orders/order-notes.js';
 import type { PeopleRepository } from '../modules/people/people-repository.js';
 import type { WorkTypeRepository } from '../modules/work-types/work-type-repository.js';
@@ -125,7 +125,19 @@ export function registerRoutes(app: FastifyInstance, s: WebServices): void {
     s.orders.setMeasurementDate(o, f.measurementOn ?? '', who),
   );
   orderAction('/zlecenia/:id/numer', (o, _p, who, f) => s.orders.setOrderNumber(o, f.orderNumber ?? '', who));
+  orderAction('/zlecenia/:id/klient', (o, _p, who, f) =>
+    s.orders.setClientData(
+      o,
+      { clientName: f.clientName ?? '', phone: f.phone ?? '', town: f.town ?? '', plot: f.plot ?? '' },
+      who,
+    ),
+  );
   orderAction('/zlecenia/:id/notatki', (o, _p, who, f) => s.notes.add(o, f.text ?? '', who));
+  // Przy notatkach parametr :position to numer notatki.
+  orderAction('/zlecenia/:id/notatki/:position/zmien', (o, note, who, f) =>
+    s.notes.edit(o, note, f.text ?? '', who),
+  );
+  orderAction('/zlecenia/:id/notatki/:position/usun', (o, note, who) => s.notes.remove(o, note, who));
   orderAction('/zlecenia/:id/cofnij', (o, _p, who) => s.orders.undoLastStep(o, who));
   orderAction('/zlecenia/:id/osoby', (o, _p, who, f) => s.orders.assignPeople(o, toAssignment(f), who));
   registerHistoryUndo(app, s);
@@ -274,10 +286,10 @@ function limitNotices(values: Form, workTypes: ReturnType<WorkTypeRepository['fi
 function valuesFromOffer(o: NonNullable<ReturnType<OfferService['get']>>): OrderFormValues {
   const values: OrderFormValues = {
     offerId: String(o.id),
-    clientName: o.clientName,
-    phone: o.phone,
     workTypeId: String(o.workTypeId),
   };
+  if (o.clientName !== NO_CLIENT_NAME) values.clientName = o.clientName;
+  if (o.phone) values.phone = o.phone;
   if (o.town) values.town = o.town;
   if (o.plot) values.plot = o.plot;
   if (o.pricePln !== null) values.pricePln = String(o.pricePln).replace('.', ',');

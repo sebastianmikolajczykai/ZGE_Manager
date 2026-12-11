@@ -16,6 +16,22 @@ export function optional(value: string | null): string | null {
   return trimmed === '' ? null : trimmed;
 }
 
+/**
+ * Imię i nazwisko zapisywane, gdy pole „Klient” zostało puste (od 11.12.2026 nic w formularzach nie jest obowiązkowe).
+ * Baza wymaga niepustej nazwy klienta, a ten napis od razu mówi, czego brakuje.
+ */
+export const NO_CLIENT_NAME = 'Klient nie podany';
+
+/** Klient z formularza: pusty = NO_CLIENT_NAME. */
+export function optionalClient(value: string): string {
+  return optional(value) ?? NO_CLIENT_NAME;
+}
+
+/** Telefon z formularza: pusty = '' (brak), wpisany musi być poprawny. */
+export function optionalPhone(value: string): string {
+  return optional(value) === null ? '' : parsePhone(value);
+}
+
 export function parsePhone(value: string): string {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, '').length;

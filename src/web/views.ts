@@ -1,7 +1,7 @@
 import { html, SafeHtml } from './html.js';
 import { googleCalendarLink } from '../modules/calendar/google-calendar-link.js';
 import { orderLabel } from '../modules/orders/order-label.js';
-import { MAX_ORDER_NUMBER_LENGTH } from '../modules/orders/order-input.js';
+import { MAX_ORDER_NUMBER_LENGTH, NO_CLIENT_NAME } from '../modules/orders/order-input.js';
 import { MAX_NOTE_LENGTH, type OrderNote } from '../modules/orders/order-notes.js';
 import {
   avatar,
@@ -360,7 +360,7 @@ export function orderDetail(
       <dt>Przyjęte</dt>
       <dd>${formatDate(order.receivedOn)}</dd>
     </dl>
-    ${messageBox ?? ''} ${notesSection(order, notes, people)}
+    ${clientForm(order, people)} ${messageBox ?? ''} ${notesSection(order, notes, people)}
     <h3>Kroki</h3>
     ${stepsSection(order, people, urgency, stepColours)} ${assignForm(order, people)}
     ${historySection(history, orderUndo(order.id, undoableIds, people))}
@@ -372,6 +372,25 @@ function placeFact(order: Order): SafeHtml {
   return place ? html`${place}` : MISSING;
 }
 
+/** Formularz „Uzupełnij / Zmień dane klienta” (klient, telefon, miejscowość, działka), z historią i cofaniem. */
+function clientForm(order: Order, people: Person[]): SafeHtml {
+  const missing = order.clientName === NO_CLIENT_NAME || !order.phone || !order.town;
+  const input = (name: string, label: string, value: string, extra = '') =>
+    html`<label
+      >${label}
+      <input class="text" name="${name}" value="${value}" ${extra ? html`inputmode="${extra}"` : ''}
+    /></label>`;
+  const fields = html`<div class="client-fields">
+    ${input('clientName', 'Klient', order.clientName === NO_CLIENT_NAME ? '' : order.clientName)}
+    ${input('phone', 'Telefon', order.phone, 'tel')} ${input('town', 'Miejscowość', order.town)}
+    ${input('plot', 'Nr działki', order.plot ?? '')}
+  </div>`;
+  return html`<details class="limit-change client-change">
+    <summary>${missing ? 'Uzupełnij dane klienta' : 'Zmień dane klienta'}</summary>
+    ${personButtons(`/zlecenia/${order.id}/klient`, 'Zapisz dane', people, 'secondary', fields)}
+  </details>`;
+}
+
 /**
  * Notatki do zlecenia: lista (najnowsza na górze, z datą i osobą) i pole do dopisania nowej.
  * Notatka wpisana przy dodawaniu zlecenia jest na końcu listy, oznaczona „przy przyjęciu”.
@@ -380,8 +399,12 @@ function notesSection(order: Order, notes: OrderNote[], people: Person[]): SafeH
   const items = notes.map(
     (n) =>
       html`<li>
-        <small>${formatDate(n.writtenOn)} · ${personTag(n.person)}</small>
+        <small
+          >${formatDate(n.writtenOn)} · ${personTag(n.person)}
+          ${n.editedOn ? html`· poprawiona ${formatDate(n.editedOn)} (${n.editedBy})` : ''}</small
+        >
         <p>${n.text}</p>
+        ${noteChange(order.id, n, people)}
       </li>`,
   );
   const first = order.note
@@ -403,6 +426,26 @@ function notesSection(order: Order, notes: OrderNote[], people: Person[]): SafeH
           </ul>`
     }
     ${personButtons(`/zlecenia/${order.id}/notatki`, 'Dodaj notatkę', people, 'secondary', field)}`;
+}
+
+/** „Popraw / usuń” pod notatką: pole z treścią i przyciski osób; usunięcie zawsze pyta „Czy na pewno?”. */
+function noteChange(orderId: number, note: OrderNote, people: Person[]): SafeHtml {
+  const base = `/zlecenia/${orderId}/notatki/${note.id}`;
+  const field = html`<textarea
+    name="text"
+    required
+    maxlength="${MAX_NOTE_LENGTH}"
+    rows="2"
+    aria-label="Treść notatki"
+  >
+${note.text}</textarea>`;
+  return html`<details class="limit-change note-change">
+    <summary>Popraw / usuń</summary>
+    <div class="note-field">
+      ${personButtons(`${base}/zmien`, 'Zapisz poprawkę', people, 'secondary', field)}
+    </div>
+    ${personButtons(`${base}/usun`, 'Usuń notatkę', people, 'danger', null, true)}
+  </details>`;
 }
 
 /** Etykieta stanu zlecenia: zakończone albo kolor bieżącego kroku (z liczbą dni po terminie). */
@@ -683,6 +726,7 @@ const HISTORY_WORDS: Record<HistoryEntry['action'], (step: SafeHtml, note: SafeH
   step_assigned: (step, note) => html`osoba do kroku${step}${note}`,
   measurement_set: (_step, note) => html`data pomiaru${note}`,
   number_set: (_step, note) => html`numer zlecenia${note}`,
+  client_set: (_step, note) => html`dane klienta${note}`,
 };
 
 export function historyText(h: HistoryEntry): SafeHtml {
@@ -1038,6 +1082,8 @@ div.people { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
 .notes { list-style:none; padding:0; margin:0 0 8px; } .notes li { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
 .notes small { color:var(--muted); display:flex; gap:6px; align-items:center; } .notes p { margin:2px 0 0; white-space:pre-wrap; }
 .muted { color:var(--muted); }
+.client-fields { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; width:100%; margin-bottom:6px; }
+.client-fields label { font-size:15px; font-weight:600; } .client-fields input { display:block; width:100%; font:inherit; padding:7px 9px; margin-top:3px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
 .note-field { display:block; width:100%; font-weight:600; } .note-field textarea { display:block; width:100%; font:inherit; padding:8px; margin:4px 0 6px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
 .history { list-style:none; padding:0; font-size:15px; color:var(--muted); } .history li { display:flex; gap:8px; align-items:center; margin:3px 0; }
 .history time { font-variant-numeric:tabular-nums; white-space:nowrap; } .history li { align-items:flex-start; } .history .av { flex:none; }

@@ -1,7 +1,7 @@
 import { DayCounter, type LocalDate } from '../urgency/day-counter.js';
-import { optional, parsePhone, parsePrice, required } from '../common/form-fields.js';
+import { optional, optionalClient, optionalPhone, parsePrice } from '../common/form-fields.js';
 
-/** Dane oferty wpisywane przy dodawaniu. */
+/** Dane oferty wpisywane przy dodawaniu. Klient i telefon mogą zostać puste. */
 export interface OfferInput {
   clientName: string;
   phone: string;
@@ -19,8 +19,8 @@ const dateChecker = new DayCounter('calendar');
 /** Sprawdza i porządkuje dane oferty; rzuca czytelny błąd przy złych danych. */
 export function parseOfferInput(raw: OfferInput, today: LocalDate): OfferInput {
   return {
-    clientName: required(raw.clientName, 'Klient'),
-    phone: parsePhone(raw.phone),
+    clientName: optionalClient(raw.clientName),
+    phone: optionalPhone(raw.phone),
     workTypeId: parseWorkTypeId(raw.workTypeId),
     sentOn: parseSentOn(raw.sentOn, today),
     town: optional(raw.town),
