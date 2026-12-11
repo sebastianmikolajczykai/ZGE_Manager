@@ -66,6 +66,22 @@ describe('offer screens', () => {
     expect(board.body).not.toContain('Ewa Ofertowa');
   });
 
+  it('the offer form requires no typing; an offer without client and phone is saved (uwagi z 11.12)', async () => {
+    const form = (await app.inject({ method: 'GET', url: '/oferty/nowa' })).body;
+    expect(form).not.toMatch(/<input[^>]*name="(clientName|phone)"[^>]*required/);
+    expect(form).toMatch(/Klient <small>\(opcjonalnie\)<\/small>/);
+    const created = await createOffer({ clientName: '', phone: '' });
+    expect(created.statusCode).toBe(303);
+    const page = (await app.inject({ method: 'GET', url: String(created.headers.location) })).body;
+    expect(page).toContain('Klient nie podany');
+    expect(page).not.toContain('href="tel:"');
+    // Przyjęta oferta bez danych: formularz zlecenia nie wpisuje „Klient nie podany” jako imienia.
+    const orderForm = (
+      await app.inject({ method: 'GET', url: `/zlecenia/nowe?oferta=${idFrom(created.headers.location)}` })
+    ).body;
+    expect(orderForm).not.toContain('value="Klient nie podany"');
+  });
+
   it('invalid offer re-shows the form with the error and typed values', async () => {
     const res = await createOffer({ phone: '12' });
     expect(res.statusCode).toBe(400);

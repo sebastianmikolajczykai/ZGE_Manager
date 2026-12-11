@@ -130,6 +130,47 @@ describe('web routes', () => {
       expect(card).toMatch(/Anna/);
     });
 
+    it('client data left out can be filled in later from the card', async () => {
+      const res = await createOrder({ clientName: '', phone: '', town: '' });
+      const id = /zlecenie=(\d+)/.exec(res.headers.location as string)?.[1];
+      const saved = await post(`/zlecenia/${id}/klient`, {
+        clientName: 'Ewa Późniejsza',
+        phone: '601 000 000',
+        town: 'Brzesko',
+        plot: '',
+        person: 'Anna',
+      });
+      expect(saved.statusCode).toBe(303);
+      const card = (await app.inject({ method: 'GET', url: `/?zlecenie=${id}` })).body;
+      expect(card).toContain('href="tel:601 000 000"');
+      expect(card).toContain('Anna: dane klienta (klient: brak → Ewa Późniejsza;');
+      const bad = await post(`/zlecenia/${id}/klient`, { phone: '12', person: 'Anna' });
+      expect(bad.statusCode).toBe(400);
+      expect(bad.body).toContain('Nieprawidłowy numer telefonu');
+    });
+
+    it('a note can be corrected and removed from the card', async () => {
+      const res = await createOrder();
+      const id = /zlecenie=(\d+)/.exec(res.headers.location as string)?.[1];
+      await post(`/zlecenia/${id}/notatki`, { text: 'Oddzwonić po 15', person: 'Anna' });
+      const noteId = /notatki\/(\d+)\/zmien/.exec(
+        (await app.inject({ method: 'GET', url: `/?zlecenie=${id}` })).body,
+      )?.[1];
+      const changed = await post(`/zlecenia/${id}/notatki/${noteId}/zmien`, {
+        text: 'Oddzwonić po 16',
+        person: 'Piotr',
+      });
+      expect(changed.statusCode).toBe(303);
+      let card = (await app.inject({ method: 'GET', url: `/?zlecenie=${id}` })).body;
+      expect(card).toContain('Oddzwonić po 16');
+      expect(card).toContain('poprawiona');
+      const removed = await post(`/zlecenia/${id}/notatki/${noteId}/usun`, { person: 'Piotr' });
+      expect(removed.statusCode).toBe(303);
+      card = (await app.inject({ method: 'GET', url: `/?zlecenie=${id}` })).body;
+      expect(card).not.toContain('Oddzwonić po 16');
+      expect(card).toContain('Brak notatek');
+    });
+
     it('an empty note shows a readable error', async () => {
       const res = await createOrder();
       const id = /zlecenie=(\d+)/.exec(res.headers.location as string)?.[1];

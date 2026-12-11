@@ -3,6 +3,7 @@ import type { LocalDate } from '../urgency/day-counter.js';
 import type { StepKind } from '../work-types/work-type-definition.js';
 import { WorkTypeRepository } from '../work-types/work-type-repository.js';
 import { parseMeasurementDate, parseOrderInput, parseOrderNumber, type OrderInput } from './order-input.js';
+import { clientChanges, parseClientData, type ClientData } from './client-data.js';
 import { optional, requirePerson } from '../common/form-fields.js';
 import { firstGroup, groupOf, nextGroup } from './step-groups.js';
 
@@ -17,7 +18,8 @@ export type HistoryAction =
   | 'lead_changed'
   | 'step_assigned'
   | 'measurement_set'
-  | 'number_set';
+  | 'number_set'
+  | 'client_set';
 
 export interface OrderStep {
   position: number;
@@ -94,6 +96,7 @@ const UNDO_LABEL: Record<UndoableAction, string> = {
   step_assigned: 'osoba do kroku',
   measurement_set: 'data pomiaru',
   number_set: 'numer zlecenia',
+  client_set: 'dane klienta',
 };
 
 /** Poprzednia osoba (prowadząca albo kroku), żeby dało się ją przywrócić. */
@@ -117,7 +120,20 @@ interface MeasurementUndoData {
 interface NumberUndoData {
   orderNumber: string | null;
 }
-type UndoData = CheckUndoData | LimitUndoData | MeasurementUndoData | PersonUndoData | NumberUndoData;
+type UndoData =
+  CheckUndoData | LimitUndoData | MeasurementUndoData | PersonUndoData | NumberUndoData | ClientData;
+
+/** Wpisy zmieniające jedną kolumnę zlecenia: która kolumna i skąd wziąć poprzednią wartość przy cofaniu. */
+const ORDER_FIELD_RESTORE: Partial<
+  Record<
+    HistoryAction,
+    { column: string; value: (data: NumberUndoData & MeasurementUndoData & PersonUndoData) => string | null }
+  >
+> = {
+  number_set: { column: 'order_number', value: (d) => d.orderNumber },
+  measurement_set: { column: 'measurement_on', value: (d) => d.measurementOn },
+  lead_changed: { column: 'lead_person', value: (d) => d.person },
+};
 
 const GROSZE_PER_PLN = 100;
 
@@ -294,6 +310,30 @@ export class OrderService {
   }
 
   /**
+   * Dopisuje albo poprawia dane klienta (klient, telefon, miejscowość, działka), np. pominięte przy dodawaniu.
+   * Zmiana trafia do historii (tylko zmienione pola) i da się ją cofnąć.
+   */
+  setClientData(orderId: number, raw: ClientData, person: string): void {
+    const who = requirePerson(person);
+    const order = this.require(orderId);
+    const next = parseClientData(raw);
+    const before: ClientData = {
+      clientName: order.clientName,
+      phone: order.phone,
+      town: order.town,
+      plot: order.plot,
+    };
+    const note = clientChanges(before, next);
+    if (note === '') throw new Error('Dane klienta są takie same, nic się nie zmienia');
+    this.inTransaction(() => {
+      this.db.connection
+        .prepare('UPDATE orders SET client_name = ?, phone = ?, town = ?, plot = ? WHERE id = ?')
+        .run(next.clientName, next.phone, next.town, next.plot, orderId);
+      this.log(orderId, who, 'client_set', null, note, before);
+    });
+  }
+
+  /**
    * Ustawia prowadzącego i osoby kroków (także z góry, dla przyszłych kroków).
    * Zrobionych kroków nie zmienia; do historii trafia tylko to, co się zmieniło.
    */
@@ -428,20 +468,12 @@ export class OrderService {
       MeasurementUndoData &
       NumberUndoData;
     const position = entry.step_position;
-    if (entry.action === 'number_set') {
+    if (entry.action === 'client_set') return this.restoreClientData(orderId, data as unknown as ClientData);
+    const orderField = ORDER_FIELD_RESTORE[entry.action];
+    if (orderField) {
       this.db.connection
-        .prepare('UPDATE orders SET order_number = ? WHERE id = ?')
-        .run(data.orderNumber ?? null, orderId);
-      return;
-    }
-    if (entry.action === 'measurement_set') {
-      this.db.connection
-        .prepare('UPDATE orders SET measurement_on = ? WHERE id = ?')
-        .run(data.measurementOn ?? null, orderId);
-      return;
-    }
-    if (entry.action === 'lead_changed') {
-      this.db.connection.prepare('UPDATE orders SET lead_person = ? WHERE id = ?').run(data.person, orderId);
+        .prepare(`UPDATE orders SET ${orderField.column} = ? WHERE id = ?`)
+        .run(orderField.value(data) ?? null, orderId);
       return;
     }
     if (entry.action === 'step_assigned') {
@@ -461,6 +493,12 @@ export class OrderService {
         'UPDATE order_steps SET last_checked_on = ?, last_checked_by = ? WHERE order_id = ? AND position = ?',
       )
       .run(data.on, data.by, orderId, position);
+  }
+
+  private restoreClientData(orderId: number, old: ClientData): void {
+    this.db.connection
+      .prepare('UPDATE orders SET client_name = ?, phone = ?, town = ?, plot = ? WHERE id = ?')
+      .run(old.clientName, old.phone, old.town, old.plot, orderId);
   }
 
   /**
@@ -510,8 +548,9 @@ export class OrderService {
   isUntouched(orderId: number): boolean {
     const order = this.get(orderId);
     const hasNotes =
-      this.db.connection.prepare('SELECT 1 FROM order_notes WHERE order_id = ? LIMIT 1').get(orderId) !==
-      undefined;
+      this.db.connection
+        .prepare('SELECT 1 FROM order_notes WHERE order_id = ? AND deleted_on IS NULL LIMIT 1')
+        .get(orderId) !== undefined;
     return order !== null && !hasNotes && order.steps.every((s) => s.status !== 'done');
   }
 
@@ -676,7 +715,7 @@ function isUndoable(action: HistoryAction): action is UndoableAction {
 }
 
 /** Wpisy zmieniające pole całego zlecenia (nie kroku): da się je cofnąć, gdy zapisano poprzednią wartość. */
-const ORDER_FIELD_ACTIONS: readonly HistoryAction[] = ['lead_changed', 'number_set'];
+const ORDER_FIELD_ACTIONS: readonly HistoryAction[] = ['lead_changed', 'number_set', 'client_set'];
 
 /** Czy wpis wciąż działa i da się go bezpiecznie cofnąć (stare wpisy bez zapisanego stanu: tylko „zrobione”). */
 function canRevert(order: Order, entry: HistoryRow): boolean {
@@ -703,7 +742,8 @@ function canRevertStep(order: Order, step: OrderStep): boolean {
 function undoNote(entry: HistoryRow): string {
   const label = UNDO_LABEL[entry.action as UndoableAction];
   if (entry.action === 'limit_changed' || entry.action === 'measurement_set') return `${label} ${entry.note}`;
-  if (entry.action === 'lead_changed' || entry.action === 'step_assigned' || entry.action === 'number_set') {
+  const describedActions: HistoryAction[] = ['lead_changed', 'step_assigned', 'number_set', 'client_set'];
+  if (describedActions.includes(entry.action)) {
     return `${label}: ${entry.note}`;
   }
   return label;
