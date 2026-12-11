@@ -38,13 +38,13 @@ const BASE = 'https://www.googleapis.com/calendar/v3';
 describe('GoogleCalendarApi: zapytania do oficjalnego REST API Kalendarza Google', () => {
   it('creates a secondary calendar in the Warsaw time zone', async () => {
     const f = fakeFetch(200, { id: 'abc@group.calendar.google.com' });
-    const id = await new GoogleCalendarApi(f.fn, token).createCalendar('ZGE przypomnienia');
+    const id = await new GoogleCalendarApi(f.fn, token).createCalendar('Program Manager: przypomnienia');
     expect(id).toBe('abc@group.calendar.google.com');
     expect(f.calls[0]).toMatchObject({
       url: `${BASE}/calendars`,
       method: 'POST',
       auth: 'Bearer tok-1',
-      body: { summary: 'ZGE przypomnienia', timeZone: 'Europe/Warsaw' },
+      body: { summary: 'Program Manager: przypomnienia', timeZone: 'Europe/Warsaw' },
     });
   });
 

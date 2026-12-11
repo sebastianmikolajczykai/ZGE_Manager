@@ -1,15 +1,15 @@
 @echo off
-rem Uruchamia ZGE Menedzera od nowa: zamyka stary (takze zawieszony) i wlacza nowy. Bez restartu komputera.
+rem Uruchamia Program Manager od nowa: zamyka stary (takze zawieszony) i wlacza nowy. Bez restartu komputera.
 rem Ten plik celowo nie ma polskich liter: cmd zle je czyta na Windowsie z inna strona kodowa.
 setlocal
 cd /d "%~dp0"
 if not defined PORT set "PORT=3000"
 rem Ile sekund czekac, az stary program zwolni port.
 set "MAKS_SEKUND=15"
-echo Zamykam ZGE Menedzera...
+echo Zamykam Program Manager...
 set "PAUZA=%ZGE_BEZ_PAUZY%"
 set "ZGE_BEZ_PAUZY=1"
-call "Zatrzymaj ZGE.bat"
+call "Zatrzymaj program.bat"
 set "ZGE_BEZ_PAUZY=%PAUZA%"
 set /a SEKUNDY=0
 :czekaj
@@ -23,6 +23,6 @@ echo Stary program nie chce sie zamknac. Uruchom ponownie komputer.
 if not defined ZGE_BEZ_PAUZY pause
 exit /b 1
 :start
-echo Uruchamiam ZGE Menedzera od nowa...
-call "Uruchom ZGE.bat"
+echo Uruchamiam Program Manager od nowa...
+call "Uruchom program.bat"
 exit /b %errorlevel%

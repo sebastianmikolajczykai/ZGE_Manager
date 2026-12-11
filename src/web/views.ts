@@ -28,6 +28,7 @@ import type { HistoryEntry, Order, OrderStep } from '../modules/orders/order-ser
 import type { Person } from '../modules/people/people-repository.js';
 import type { WorkType } from '../modules/work-types/work-type-repository.js';
 import type { Colour, Urgency } from '../modules/urgency/urgency-rules.js';
+import { APP_NAME } from '../app-name.js';
 
 /** Domyślnie co ile sekund odświeżać listy (zmienia się w Ustawieniach). */
 const DEFAULT_REFRESH_SECONDS = 60;
@@ -112,7 +113,7 @@ function confirmDialog(all: boolean): SafeHtml {
   </dialog>`;
 }
 
-/** Menu boczne: nazwa programu (bez logo ZGE od 11.12.2026), żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
+/** Menu boczne: nazwa programu (bez logo firmy od 11.12.2026), żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
 function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
   const link = (href: string, icon: string, label: string, badge = 0) =>
     html`<a href="${href}"
@@ -121,7 +122,7 @@ function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
     >`;
   return html`<aside class="side">
     <div class="brand">
-      <span class="app-name">ZGE Menedżer</span>
+      <span class="app-name">${APP_NAME}</span>
     </div>
     <nav>
       <a class="add" href="/zlecenia/nowe">+ Dodaj zlecenie</a>
@@ -532,7 +533,7 @@ function calendarButton(order: Order, workTypeName: string): SafeHtml {
     details: [
       ...(order.phone ? [`Telefon: ${order.phone}`] : []),
       `Rodzaj pracy: ${workTypeName}`,
-      `Zlecenie nr ${order.id} w ZGE Menedżerze`,
+      `Zlecenie nr ${order.id} w programie ${APP_NAME}`,
     ].join('\n'),
   });
   return html`<a class="button secondary small" href="${link}" target="_blank" rel="noopener"
@@ -933,7 +934,7 @@ setInterval(function () {
 }, REFRESH_MS);`;
 
 const STYLES = `
-/* Styl C: ciemnozielone menu boczne (nawiązanie do ZGE), jasne karty, kolory pilności z ikonami. */
+/* Styl C: ciemnozielone menu boczne (kolory firmy klienta), jasne karty, kolory pilności z ikonami. */
 :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f4f7f5; --card:#fff; --brand:#189400; --brand-dark:#15803d;
   --side:#0f3d24; --side-on:#1f6f43; --side-ink:#d1fae5; --add:#facc15; --select:#2563eb;
   --green:#dcfce7; --green-ink:#166534; --green-bar:#22c55e; --yellow:#fef3c7; --yellow-ink:#92400e; --yellow-bar:#f59e0b;

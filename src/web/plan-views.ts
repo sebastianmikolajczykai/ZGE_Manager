@@ -4,6 +4,7 @@ import type { PlanItem } from '../modules/plan/plan-service.js';
 import { MAX_PLAN_TEXT_LENGTH } from '../modules/plan/plan-service.js';
 import type { Person } from '../modules/people/people-repository.js';
 import type { LocalDate } from '../modules/urgency/day-counter.js';
+import { APP_NAME } from '../app-name.js';
 
 /** Co ile minut przypominać o niezrobionych pozycjach planu (prośba klienta z 11.12.2026). */
 export const PLAN_REMINDER_MINUTES = 15;
@@ -101,7 +102,7 @@ export const PLAN_REMINDER_SCRIPT = `
       box.querySelector('span').textContent = '⏰ ' + text;
       box.hidden = false;
       put('zge:plan-pokaz', '1');
-      if (notify && window.Notification && Notification.permission === 'granted') new Notification('ZGE Menedżer', { body: text });
+      if (notify && window.Notification && Notification.permission === 'granted') new Notification(${JSON.stringify(APP_NAME)}, { body: text });
     }).catch(function () {});
   }
   if (!Number(localStorage.getItem('zge:plan-ostatnio'))) put('zge:plan-ostatnio', String(Date.now()));

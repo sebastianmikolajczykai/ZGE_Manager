@@ -1,4 +1,5 @@
 import type { LocalDate } from '../urgency/day-counter.js';
+import { APP_NAME } from '../../app-name.js';
 
 /**
  * Sprawa, o której trzeba przypomnieć telefonem: otwarta oferta albo zlecenie czekające na zapłatę.
@@ -16,7 +17,7 @@ export interface ReminderSource {
   number?: string | null;
 }
 
-/** Wydarzenie, które powinno być w kalendarzu „ZGE przypomnienia”. */
+/** Wydarzenie, które powinno być w kalendarzu przypomnień. */
 export interface PlannedReminder {
   /** Stały klucz sprawy (np. „oferta-12”), po nim łączymy sprawę z wydarzeniem w Google. */
   key: string;
@@ -71,7 +72,7 @@ function describe(source: ReminderSource, appUrl: string): string {
       ? `${appUrl}/oferty?oferta=${source.id}`
       : `${appUrl}/niezaplacone?zlecenie=${source.id}`;
   return [
-    `Przypomnienie z ZGE Menedżera: ${reminderLabel(source)}.`,
+    `Przypomnienie z programu ${APP_NAME}: ${reminderLabel(source)}.`,
     `Szczegóły (działa na komputerze w biurze): ${card}`,
     'Po telefonie odznacz to w aplikacji, a wydarzenie zniknie z kalendarza.',
   ].join('\n');

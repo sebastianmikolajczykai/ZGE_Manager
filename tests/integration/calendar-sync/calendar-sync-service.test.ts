@@ -53,11 +53,11 @@ describe('CalendarSyncService: przypomnienia „Zadzwoń” w Kalendarzu Google'
     expect(api.calls).toEqual([]);
   });
 
-  it('when enabled, creates the „ZGE przypomnienia” calendar once and the event', async () => {
+  it('when enabled, creates the „Program Manager: przypomnienia” calendar once and the event', async () => {
     service.setEnabled(true, 'Łukasz');
     await service.syncNow();
     await service.syncNow();
-    expect(api.calendars).toEqual(['ZGE przypomnienia']);
+    expect(api.calendars).toEqual(['Program Manager: przypomnienia']);
     expect(api.titles()).toEqual(['Zadzwoń: oferta nr 12 @ 2026-11-25']);
     expect(service.status()).toMatchObject({
       eventCount: 1,
@@ -129,7 +129,7 @@ describe('CalendarSyncService: przypomnienia „Zadzwoń” w Kalendarzu Google'
     const first = await service.syncNow();
     expect(first.ok).toBe(false);
     await service.syncNow();
-    expect(api.calendars).toEqual(['ZGE przypomnienia']);
+    expect(api.calendars).toEqual(['Program Manager: przypomnienia']);
     expect(api.titles()).toEqual([
       'Zadzwoń: oferta nr 12 @ 2026-11-25',
       'Zadzwoń: zapłata, zlecenie nr 34 @ 2026-12-04',

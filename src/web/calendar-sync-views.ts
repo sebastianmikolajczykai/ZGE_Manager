@@ -1,7 +1,7 @@
 import { html, type SafeHtml } from './html.js';
 import { fold, formatDate, personButtons } from './view-helpers.js';
 import type { Person } from '../modules/people/people-repository.js';
-import type { SyncStatus } from '../modules/calendar-sync/calendar-sync-service.js';
+import { CALENDAR_NAME, type SyncStatus } from '../modules/calendar-sync/calendar-sync-service.js';
 import type { SyncHistoryAction } from '../modules/calendar-sync/calendar-sync-repository.js';
 
 const ACTION_TEXT: Record<SyncHistoryAction, string> = {
@@ -25,9 +25,9 @@ export function calendarSection(status: SyncStatus, people: Person[]): SafeHtml 
     <p>
       <small
         >Gdy synchronizacja jest włączona, przypomnienia o telefonie do klienta (oferty po terminie,
-        niezapłacone zlecenia) same pojawiają się w osobnym kalendarzu „ZGE przypomnienia” na koncie Google.
-        Po odznaczeniu w aplikacji znikają, a niezałatwione przechodzą na kolejny dzień roboczy. Do Google
-        trafia tylko numer oferty lub zlecenia, data i link do aplikacji, bez imienia i nazwiska, telefonu i
+        niezapłacone zlecenia) same pojawiają się w osobnym kalendarzu „${CALENDAR_NAME}” na koncie Google. Po
+        odznaczeniu w aplikacji znikają, a niezałatwione przechodzą na kolejny dzień roboczy. Do Google trafia
+        tylko numer oferty lub zlecenia, data i link do aplikacji, bez imienia i nazwiska, telefonu i
         kwoty.</small
       >
     </p>

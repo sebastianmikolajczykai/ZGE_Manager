@@ -42,6 +42,7 @@ import type { WorkTypeAdmin } from '../modules/work-types/work-type-admin.js';
 import { registerWorkTypeRoutes } from './work-type-routes.js';
 import { registerCalendarRoutes, type CalendarAccount } from './calendar-routes.js';
 import type { CalendarSyncService } from '../modules/calendar-sync/calendar-sync-service.js';
+import { APP_NAME } from '../app-name.js';
 
 export interface WebServices {
   orders: OrderService;
@@ -369,12 +370,7 @@ function renderBoard(
       s.notes.list(orderId),
     );
   }
-  return s.pages.send(
-    reply,
-    'ZGE Menedżer',
-    boardPage(s.board.rows(), detail, error, orderId, options),
-    status,
-  );
+  return s.pages.send(reply, APP_NAME, boardPage(s.board.rows(), detail, error, orderId, options), status);
 }
 
 /** Ochrona przed formularzem wysłanym z obcej strony (CSRF): POST tylko z tej samej aplikacji. */
