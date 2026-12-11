@@ -14,18 +14,24 @@ Robi się to raz. Potrzebny jest internet (tylko przy pierwszym uruchomieniu).
 
 1. **Zainstaluj Node.js**: wejdź na https://nodejs.org, pobierz wersję **LTS** i zainstaluj (same „Dalej”).
 2. **Skopiuj folder aplikacji** na laptopa (z GitHuba: „Code” → „Download ZIP”, potem rozpakuj), np. do `C:\ZGE Menedżer`. Nie wkładaj go do OneDrive (baza w trakcie pracy nie lubi synchronizacji).
-3. **Kliknij dwa razy `Uruchom ZGE.bat`**. Za pierwszym razem instalacja potrwa kilka minut, potem otworzy się przeglądarka z aplikacją.
+3. **Kliknij dwa razy `Uruchom ZGE.bat`**. Za pierwszym razem instalacja potrwa kilka minut, potem otworzy się przeglądarka z aplikacją. Przy pierwszym uruchomieniu na pulpicie same pojawią się trzy ikonki: **ZGE Menedzer** (zielona, uruchamia), **ZGE zamknij** (czerwona) i **ZGE uruchom ponownie** (pomarańczowa).
 4. **Kliknij dwa razy `Włącz autostart.bat`**. Od teraz aplikacja uruchomi się sama po włączeniu komputera.
 5. **Ustaw folder na kopie** (zalecane, patrz niżej).
 
 Na pasku zadań pojawi się zminimalizowane okno „ZGE Menedzer - nie zamykaj tego okna”. To jest działająca aplikacja: zamknięcie tego okna ją wyłącza.
 
-| Plik                   | Co robi                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `Uruchom ZGE.bat`      | Uruchamia aplikację i otwiera przeglądarkę (gdy już działa: tylko otwiera przeglądarkę) |
-| `Zatrzymaj ZGE.bat`    | Wyłącza aplikację                                                                       |
-| `Włącz autostart.bat`  | Aplikacja startuje sama po włączeniu komputera                                          |
-| `Wyłącz autostart.bat` | Cofa autostart (aplikacja dalej działa po kliknięciu `Uruchom ZGE.bat`)                 |
+| Plik                       | Co robi                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------- |
+| `Uruchom ZGE.bat`          | Uruchamia aplikację i otwiera przeglądarkę (gdy już działa: tylko otwiera przeglądarkę)     |
+| `Zatrzymaj ZGE.bat`        | Wyłącza aplikację                                                                           |
+| `Włącz autostart.bat`      | Aplikacja startuje sama po włączeniu komputera                                              |
+| `Wyłącz autostart.bat`     | Cofa autostart (aplikacja dalej działa po kliknięciu `Uruchom ZGE.bat`)                     |
+| `Uruchom ponownie ZGE.bat` | Gdy program się zawiesi albo wyłączy: zamyka go i uruchamia od nowa, bez restartu komputera |
+| `Ikonki na pulpicie.bat`   | Tworzy ikonki na pulpicie od nowa (np. gdy ktoś je skasował)                                |
+
+**Program się zawiesił albo zniknął?** Kliknij ikonkę „ZGE uruchom ponownie” na pulpicie (albo `Uruchom ponownie ZGE.bat`). Restart komputera nie jest potrzebny.
+
+Każde uruchomienie (ręczne i z autostartu) zapisuje się w pliku `dane\uruchomienia.log`. Gdy program nie wstał sam po włączeniu komputera, w tym pliku widać, czy autostart w ogóle go uruchamiał.
 
 Gdy aplikacja nie wstaje, przyczyna jest zapisana w pliku `dane\serwer.log`.
 

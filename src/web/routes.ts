@@ -6,6 +6,8 @@ import type { BoardService } from '../modules/board/board-service.js';
 import type { OrderService, PeopleAssignment } from '../modules/orders/order-service.js';
 import { NO_CLIENT_NAME, type OrderInput } from '../modules/orders/order-input.js';
 import type { OrderNotes } from '../modules/orders/order-notes.js';
+import type { PlanService } from '../modules/plan/plan-service.js';
+import { registerPlanRoutes } from './plan-routes.js';
 import type { PeopleRepository } from '../modules/people/people-repository.js';
 import type { WorkTypeRepository } from '../modules/work-types/work-type-repository.js';
 import type { LocalDate } from '../modules/urgency/day-counter.js';
@@ -44,6 +46,7 @@ import type { CalendarSyncService } from '../modules/calendar-sync/calendar-sync
 export interface WebServices {
   orders: OrderService;
   notes: OrderNotes;
+  plan: PlanService;
   board: BoardService;
   people: PeopleRepository;
   workTypes: WorkTypeRepository;
@@ -212,6 +215,7 @@ export function registerRoutes(app: FastifyInstance, s: WebServices): void {
   registerWorkTypeRoutes(app, s, (reply, error) => renderSettings(reply, s, error));
   registerCalendarRoutes(app, s, (reply, error) => renderSettings(reply, s, error));
   registerOfferRoutes(app, s);
+  registerPlanRoutes(app, s);
   registerUnpaidRoutes(app, s);
 
   // Widok na monitor (styl D): osobna strona bez menu, duże kafle, samoodświeżanie.

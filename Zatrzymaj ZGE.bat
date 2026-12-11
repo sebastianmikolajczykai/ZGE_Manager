@@ -8,5 +8,6 @@ for /f "tokens=5" %%p in ('netstat -ano ^| findstr "LISTENING" ^| findstr /c:"12
   set "ZNALEZIONO=1"
 )
 if defined ZNALEZIONO (echo ZGE Menedzer zostal zatrzymany.) else (echo ZGE Menedzer nie byl uruchomiony.)
-if not defined ZGE_BEZ_PAUZY pause
+rem Okno zamyka sie samo po 5 sekundach (np. po kliknieciu ikonki "ZGE zamknij").
+if not defined ZGE_BEZ_PAUZY timeout /t 5 >nul
 exit /b 0

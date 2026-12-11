@@ -8,7 +8,7 @@ set "ZGE_SKROT=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\ZGE Mened
 if not exist "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\" mkdir "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
 rem Wszystko w tym pliku bez polskich liter: cmd i skroty zle je czytaja na Windowsie z inna strona kodowa.
 rem Skrot tworzy PowerShell; sciezki ida przez zmienne, wiec spacje i polskie litery nie przeszkadzaja.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:ZGE_SKROT); $s.TargetPath = $env:ZGE_CEL; $s.WorkingDirectory = $env:ZGE_FOLDER; $s.WindowStyle = 7; $s.Save()"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:ZGE_SKROT); $s.TargetPath = $env:ZGE_CEL; $s.Arguments = '/autostart'; $s.IconLocation = $env:ZGE_FOLDER + 'ikony\zge-uruchom.ico,0'; $s.WorkingDirectory = $env:ZGE_FOLDER; $s.WindowStyle = 7; $s.Save()"
 if errorlevel 1 (
   echo Nie udalo sie wlaczyc autostartu.
   if not defined ZGE_BEZ_PAUZY pause

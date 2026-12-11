@@ -10,6 +10,7 @@ import { BoardService } from '../../../src/modules/board/board-service.js';
 import { UrgencyRules, DEFAULT_URGENCY_SETTINGS } from '../../../src/modules/urgency/urgency-rules.js';
 import { OfferService } from '../../../src/modules/offers/offer-service.js';
 import { PaymentService } from '../../../src/modules/payments/payment-service.js';
+import { PlanService } from '../../../src/modules/plan/plan-service.js';
 import { StatsService } from '../../../src/modules/stats/stats-service.js';
 
 describe('seedDemo (przykładowe dane do demo)', () => {
@@ -82,6 +83,13 @@ describe('seedDemo (przykładowe dane do demo)', () => {
     expect(stats.totalClients).toBeGreaterThanOrEqual(10);
     expect(stats.incomeTotalPln).toBeGreaterThan(0);
     expect(stats.months.filter((m) => m.incomePln > 0).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('adds example items to "Plan na dziś", marked as examples', () => {
+    seedDemo(db, today);
+    const items = new PlanService(db, () => today).today();
+    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(items.every((i) => i.text.includes('(przykład)'))).toBe(true);
   });
 
   it('runs only on an empty database (never touches real data)', () => {
