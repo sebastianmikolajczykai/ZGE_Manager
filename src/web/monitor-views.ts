@@ -4,6 +4,7 @@ import { refreshMs, type NavCounts } from './views.js';
 import type { BoardRow } from '../modules/board/board-service.js';
 import { orderLabel } from '../modules/orders/order-label.js';
 import type { Colour } from '../modules/urgency/urgency-rules.js';
+import { APP_FAVICON } from './app-icon.js';
 import { APP_NAME } from '../app-name.js';
 
 /**
@@ -26,6 +27,7 @@ export function monitorPage(rows: BoardRow[], counts: NavCounts, refreshSeconds:
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${APP_NAME} · monitor</title>
+        ${APP_FAVICON}
         <style>
           ${TRUSTED_STYLES}
         </style>
