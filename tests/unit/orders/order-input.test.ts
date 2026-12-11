@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseOrderInput, type OrderInput } from '../../../src/modules/orders/order-input.js';
+import { NO_CLIENT_NAME, parseOrderInput, type OrderInput } from '../../../src/modules/orders/order-input.js';
 
 const valid: OrderInput = {
   clientName: 'Jan Przykładowy',
@@ -23,14 +23,16 @@ describe('parseOrderInput', () => {
     expect(parseOrderInput({ ...valid, plot: '  ', note: '' })).toMatchObject({ plot: null, note: null });
   });
 
-  it.each([
-    ['clientName', ''],
-    ['town', '   '],
-  ] as const)('rejects empty %s', (field, value) => {
-    expect(() => parseOrderInput({ ...valid, [field]: value })).toThrow(/wymagan/);
+  it('lets every typed field stay empty (uwagi z 11.12): client gets the default name, phone and town stay empty', () => {
+    const parsed = parseOrderInput({ ...valid, clientName: '  ', phone: '', town: '   ' });
+    expect(parsed).toMatchObject({ clientName: NO_CLIENT_NAME, phone: '', town: '' });
   });
 
-  it.each(['12345', 'abc defg hij', ''])('rejects phone "%s"', (phone) => {
+  it('still rejects a phone that is typed but wrong', () => {
+    expect(() => parseOrderInput({ ...valid, phone: '12345' })).toThrow(/telefon/i);
+  });
+
+  it.each(['12345', 'abc defg hij'])('rejects phone "%s"', (phone) => {
     expect(() => parseOrderInput({ ...valid, phone })).toThrow(/telefon/i);
   });
 

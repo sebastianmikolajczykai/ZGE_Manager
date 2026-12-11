@@ -1,5 +1,5 @@
 import { html, SafeHtml } from './html.js';
-import { avatar, progressBar, STATUS_ICON } from './view-helpers.js';
+import { avatar, placeText, progressBar, STATUS_ICON } from './view-helpers.js';
 import { refreshMs, type NavCounts } from './views.js';
 import type { BoardRow } from '../modules/board/board-service.js';
 import { orderLabel } from '../modules/orders/order-label.js';
@@ -31,12 +31,7 @@ export function monitorPage(rows: BoardRow[], counts: NavCounts, refreshSeconds:
       </head>
       <body>
         <header class="top">
-          <div class="brand">
-            <span class="logo" role="img" aria-label="Geodezja-ZGE"
-              ><span class="logo-top">GEODEZJA</span><span class="logo-zge">ZGE</span></span
-            >
-            ZGE Menedżer · widok na monitor <a class="back" href="/">← Tablica</a>
-          </div>
+          <div class="brand">ZGE Menedżer · widok na monitor <a class="back" href="/">← Tablica</a></div>
           <div class="clock"><span id="zegar"></span><small id="data"></small></div>
         </header>
         ${summary(rows, counts)}
@@ -71,7 +66,7 @@ function tile(r: BoardRow): SafeHtml {
   return html`<article class="t ${colour}${blink ? ' blink' : ''}">
     <div class="lab">${STATUS_ICON[colour]} ${COLOUR_LABEL[colour]}${late}</div>
     <div class="n">${orderLabel(r)}</div>
-    <div class="tw">📍 ${r.town}${r.plot ? `, dz. ${r.plot}` : ''}</div>
+    <div class="tw">📍 ${placeText(r.town, r.plot) || '—'}</div>
     <div class="st">${r.currentStepName}</div>
     ${r.measurementMissing ? html`<div class="nd">📅 Uzupełnij datę pomiaru</div>` : ''}
     ${progressBar(r.currentStepPosition, r.stepCount)}
@@ -109,8 +104,6 @@ const STYLES = `
 body { margin:0; font:18px/1.35 "Segoe UI", Inter, system-ui, sans-serif; background:#0b1220; color:#e5e7eb; }
 .top { display:flex; justify-content:space-between; align-items:center; padding:14px 28px; border-bottom:1px solid #1f2937; }
 .brand { display:flex; gap:14px; align-items:center; font-size:24px; font-weight:700; color:#fff; }
-.logo { display:inline-grid; border:2px solid currentColor; padding:2px 7px 4px; line-height:1; font-weight:700; letter-spacing:.04em; }
-.logo-top { font-size:11px; text-align:right; } .logo-zge { font-size:18px; border:2px solid currentColor; padding:0 4px; justify-self:start; margin-top:3px; }
 .back { font-size:15px; font-weight:500; color:#9ca3af; margin-left:10px; }
 .clock { font-size:34px; font-weight:700; color:#fff; text-align:right; } .clock small { display:block; font-size:16px; color:#9ca3af; font-weight:500; }
 .sum { display:flex; gap:14px; padding:16px 28px; }

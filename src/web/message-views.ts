@@ -22,7 +22,9 @@ ${text}</textarea>
             <small>Program niczego nie wysyła, tylko kopiuje tekst. Wklej go w telefonie.</small>
           </p>`;
   return html`<div class="sms-box">
-    <p class="now-label">✉️ Wiadomość do klienta (SMS) · wyślij na: ${phone}</p>
+    <p class="now-label">
+      ✉️ Wiadomość do klienta (SMS) · wyślij na: ${phone || 'brak numeru (dopisz go w notatce)'}
+    </p>
     ${body}
   </div>`;
 }

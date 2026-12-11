@@ -155,6 +155,20 @@ describe('karta zlecenia: termin pomiaru w Kalendarzu Google', () => {
     expect(page).toMatch(/href="https:\/\/calendar\.google\.com[^"]*"[^>]*target="_blank"/);
   });
 
+  it('leaves out the town and the phone that were not typed in', () => {
+    const page = orderDetail(
+      { ...order([step(1, 'active')]), measurementOn: '2026-11-30', town: '', phone: '' },
+      'Podział',
+      null,
+      HISTORY,
+      PEOPLE,
+    ).value;
+    const href = /href="(https:\/\/calendar\.google\.com[^"]*)"/.exec(page)?.[1] ?? '';
+    const url = new URL(href.replaceAll('&amp;', '&'));
+    expect(url.searchParams.get('text')).toBe('Pomiar: Klient (przykład)');
+    expect(url.searchParams.get('details')).not.toContain('Telefon');
+  });
+
   it('has no calendar button without a measurement date or for a finished order', () => {
     expect(render([step(1, 'active')])).not.toContain('calendar.google.com');
     expect(withMeasurement('completed')).not.toContain('calendar.google.com');
@@ -444,5 +458,71 @@ describe('karta zlecenia: kroki równoległe', () => {
       PEOPLE,
     ).value;
     expect(single).not.toContain('równolegle');
+  });
+});
+
+describe('karta zlecenia: brakujące dane klienta (pola opcjonalne od 11.12)', () => {
+  it('says "brak" instead of an empty phone link and an empty town', () => {
+    const page = orderDetail(
+      { ...order([step(1, 'active')]), phone: '', town: '' },
+      'Podział',
+      null,
+      [],
+      PEOPLE,
+    ).value;
+    expect(page).not.toContain('href="tel:"');
+    expect(page).toMatch(/<dt>Telefon<\/dt>\s*<dd><small>brak<\/small><\/dd>/);
+    expect(page).toMatch(/<dt>Miejscowość<\/dt>\s*<dd><small>brak<\/small><\/dd>/);
+  });
+});
+
+describe('karta zlecenia: notatki do zlecenia', () => {
+  const notes = [
+    { id: 2, writtenOn: '2026-12-11', person: 'Bartek', text: 'Klient prosi o telefon po 16' },
+    { id: 1, writtenOn: '2026-12-10', person: 'Łukasz', text: 'Granica do wznowienia' },
+  ];
+
+  it('lists the notes with date and author, newest first', () => {
+    const page = orderDetail(
+      order([step(1, 'active')]),
+      'Podział',
+      null,
+      [],
+      PEOPLE,
+      [],
+      null,
+      undefined,
+      notes,
+    ).value;
+    const section = page.slice(page.indexOf('<h3>Notatki'));
+    expect(section).toContain('Klient prosi o telefon po 16');
+    expect(section.indexOf('Klient prosi')).toBeLessThan(section.indexOf('Granica do wznowienia'));
+    expect(section).toContain('11.12.2026');
+    expect(section).toContain('Bartek');
+  });
+
+  it('offers a field and person buttons to add a note', () => {
+    const page = orderDetail(order([step(1, 'active')]), 'Podział', null, [], PEOPLE).value;
+    expect(page).toContain('action="/zlecenia/7/notatki"');
+    expect(page).toMatch(/<textarea name="text"[^>]*required/);
+    expect(page).toContain('Dodaj notatkę');
+  });
+
+  it('shows the note typed when the order was added as the first note', () => {
+    const page = orderDetail(
+      { ...order([step(1, 'active')]), note: 'Notatka z przyjęcia' },
+      'Podział',
+      null,
+      [],
+      PEOPLE,
+    ).value;
+    const section = page.slice(page.indexOf('<h3>Notatki'));
+    expect(section).toContain('Notatka z przyjęcia');
+    expect(section).toContain('przy przyjęciu');
+  });
+
+  it('says there are no notes yet', () => {
+    const page = orderDetail(order([step(1, 'active')]), 'Podział', null, [], PEOPLE).value;
+    expect(page).toContain('Brak notatek');
   });
 });

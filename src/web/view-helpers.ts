@@ -206,3 +206,16 @@ export function countText(count: number, one: string, few: string, many: string)
   const isFew = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14);
   return `${count} ${isFew ? few : many}`;
 }
+
+/** Puste pole (od 11.12.2026 klient, telefon i miejscowość są opcjonalne). */
+export const MISSING = html`<small>brak</small>`;
+
+/** Telefon jako link „zadzwoń”, a gdy go nie wpisano: „brak”. */
+export function phoneLink(phone: string): SafeHtml {
+  return phone ? html`<a href="tel:${phone}">${phone}</a>` : MISSING;
+}
+
+/** „Miejscowość, dz. 12/3” bez zbędnych przecinków, gdy czegoś nie wpisano (pusty tekst = nic nie wpisano). */
+export function placeText(town: string, plot: string | null): string {
+  return [town, plot ? `dz. ${plot}` : ''].filter((part) => part !== '').join(', ');
+}

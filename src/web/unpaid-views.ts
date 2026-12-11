@@ -1,5 +1,14 @@
 import { html, type SafeHtml } from './html.js';
-import { formatDate, formatPrice, personButtons, personTag, rowClass, statusChip } from './view-helpers.js';
+import {
+  formatDate,
+  formatPrice,
+  MISSING,
+  personButtons,
+  personTag,
+  phoneLink,
+  rowClass,
+  statusChip,
+} from './view-helpers.js';
 import { historySection, orderUndo } from './views.js';
 import { reminderButton } from './calendar-views.js';
 import { orderLabel } from '../modules/orders/order-label.js';
@@ -121,9 +130,9 @@ export function unpaidDetail(
           : ''
       }
       <dt>Telefon</dt>
-      <dd><a href="tel:${row.phone}">${row.phone}</a></dd>
+      <dd>${phoneLink(row.phone)}</dd>
       <dt>Miejscowość</dt>
-      <dd>${row.town}</dd>
+      <dd>${row.town || MISSING}</dd>
       <dt>Kwota</dt>
       <dd>${formatPrice(row.pricePln)}</dd>
       <dt>Oddane klientowi</dt>

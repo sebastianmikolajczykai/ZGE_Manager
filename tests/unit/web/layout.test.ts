@@ -5,10 +5,10 @@ import { html } from '../../../src/web/html.js';
 describe('layout (wygląd w stylu ZGE)', () => {
   const page = layout('Tablica', html`<p>treść</p>`).toString();
 
-  it('shows the ZGE logo mark (GEODEZJA / ZGE) named for screen readers', () => {
-    expect(page).toMatch(/class="logo"[^>]*aria-label="Geodezja-ZGE"/);
-    expect(page).toContain('GEODEZJA');
-    expect(page).toContain('>ZGE<');
+  it('has no ZGE logo mark any more (uwaga z 11.12), only the app name', () => {
+    expect(page).not.toContain('class="logo"');
+    expect(page).not.toContain('GEODEZJA');
+    expect(page).toContain('<span class="app-name">ZGE Menedżer</span>');
   });
 
   it('uses the ZGE green (geodezja-zge.pl) and the dark green side menu of design C', () => {

@@ -7,6 +7,8 @@ import {
   historyList,
   personButtons,
   personColour,
+  phoneLink,
+  placeText,
   progressBar,
   statusChip,
 } from '../../../src/web/view-helpers.js';
@@ -191,5 +193,19 @@ describe('entriesText: polska odmiana liczby wpisów', () => {
     [25, '25 wpisów'],
   ])('%i → %s', (count, expected) => {
     expect(entriesText(count)).toBe(expected);
+  });
+});
+
+describe('puste dane klienta (pola opcjonalne od 11.12)', () => {
+  it('phoneLink: a phone is a link to call, a missing phone says "brak"', () => {
+    expect(phoneLink('600 100 200').value).toBe('<a href="tel:600 100 200">600 100 200</a>');
+    expect(phoneLink('').value).toBe('<small>brak</small>');
+  });
+
+  it('placeText: town and plot joined, without stray commas when something is missing', () => {
+    expect(placeText('Brzesko', '12/3')).toBe('Brzesko, dz. 12/3');
+    expect(placeText('Brzesko', null)).toBe('Brzesko');
+    expect(placeText('', '12/3')).toBe('dz. 12/3');
+    expect(placeText('', null)).toBe('');
   });
 });

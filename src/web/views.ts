@@ -2,6 +2,7 @@ import { html, SafeHtml } from './html.js';
 import { googleCalendarLink } from '../modules/calendar/google-calendar-link.js';
 import { orderLabel } from '../modules/orders/order-label.js';
 import { MAX_ORDER_NUMBER_LENGTH } from '../modules/orders/order-input.js';
+import { MAX_NOTE_LENGTH, type OrderNote } from '../modules/orders/order-notes.js';
 import {
   avatar,
   fold,
@@ -12,6 +13,9 @@ import {
   type HistoryUndo,
   personButtons,
   personTag,
+  MISSING,
+  phoneLink,
+  placeText,
   progressBar,
   rowClass,
   STATUS_ICON,
@@ -105,7 +109,7 @@ function confirmDialog(all: boolean): SafeHtml {
   </dialog>`;
 }
 
-/** Menu boczne: logo, żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
+/** Menu boczne: nazwa programu (bez logo ZGE od 11.12.2026), żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
 function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
   const link = (href: string, icon: string, label: string, badge = 0) =>
     html`<a href="${href}"
@@ -114,9 +118,7 @@ function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
     >`;
   return html`<aside class="side">
     <div class="brand">
-      <span class="logo" role="img" aria-label="Geodezja-ZGE"
-        ><span class="logo-top">GEODEZJA</span><span class="logo-zge">ZGE</span></span
-      ><span class="app-name">ZGE Menedżer</span>
+      <span class="app-name">ZGE Menedżer</span>
     </div>
     <nav>
       <a class="add" href="/zlecenia/nowe">+ Dodaj zlecenie</a>
@@ -326,6 +328,8 @@ export function orderDetail(
   messageBox: SafeHtml | null = null,
   /** Kolor każdego bieżącego kroku (kroki równoległe mają własne limity i kolory). */
   stepColours?: ReadonlyMap<number, Urgency>,
+  /** Notatki dopisane do zlecenia (najnowsza pierwsza). */
+  notes: OrderNote[] = [],
 ): SafeHtml {
   const activeStep = order.steps.find((st) => st.status === 'active');
   return html`<section class="detail card-${urgency?.colour ?? 'none'}" aria-label="Szczegóły zlecenia">
@@ -337,9 +341,9 @@ export function orderDetail(
     <dl class="facts">
       ${numberFact(order, people)}
       <dt>Telefon</dt>
-      <dd><a href="tel:${order.phone}">${order.phone}</a></dd>
+      <dd>${phoneLink(order.phone)}</dd>
       <dt>Miejscowość</dt>
-      <dd>${order.town}${order.plot ? html`, dz. ${order.plot}` : ''}</dd>
+      <dd>${placeFact(order)}</dd>
       <dt>Rodzaj pracy</dt>
       <dd>${workTypeName}</dd>
       <dt>Prowadzi</dt>
@@ -355,18 +359,50 @@ export function orderDetail(
       ${measurementFact(order, workTypeName, people)}
       <dt>Przyjęte</dt>
       <dd>${formatDate(order.receivedOn)}</dd>
-      ${
-        order.note
-          ? html`<dt>Notatka</dt>
-              <dd>${order.note}</dd>`
-          : ''
-      }
     </dl>
-    ${messageBox ?? ''}
+    ${messageBox ?? ''} ${notesSection(order, notes, people)}
     <h3>Kroki</h3>
     ${stepsSection(order, people, urgency, stepColours)} ${assignForm(order, people)}
     ${historySection(history, orderUndo(order.id, undoableIds, people))}
   </section>`;
+}
+
+function placeFact(order: Order): SafeHtml {
+  const place = placeText(order.town, order.plot);
+  return place ? html`${place}` : MISSING;
+}
+
+/**
+ * Notatki do zlecenia: lista (najnowsza na górze, z datą i osobą) i pole do dopisania nowej.
+ * Notatka wpisana przy dodawaniu zlecenia jest na końcu listy, oznaczona „przy przyjęciu”.
+ */
+function notesSection(order: Order, notes: OrderNote[], people: Person[]): SafeHtml {
+  const items = notes.map(
+    (n) =>
+      html`<li>
+        <small>${formatDate(n.writtenOn)} · ${personTag(n.person)}</small>
+        <p>${n.text}</p>
+      </li>`,
+  );
+  const first = order.note
+    ? html`<li>
+        <small>${formatDate(order.receivedOn)} · przy przyjęciu</small>
+        <p>${order.note}</p>
+      </li>`
+    : '';
+  const empty = notes.length === 0 && !order.note;
+  const field = html`<label class="note-field"
+    >Nowa notatka <textarea name="text" required maxlength="${MAX_NOTE_LENGTH}" rows="2"></textarea>
+  </label>`;
+  return html`<h3>Notatki</h3>
+    ${
+      empty
+        ? html`<p class="muted">Brak notatek.</p>`
+        : html`<ul class="notes">
+            ${items}${first}
+          </ul>`
+    }
+    ${personButtons(`/zlecenia/${order.id}/notatki`, 'Dodaj notatkę', people, 'secondary', field)}`;
 }
 
 /** Etykieta stanu zlecenia: zakończone albo kolor bieżącego kroku (z liczbą dni po terminie). */
@@ -442,13 +478,12 @@ function measurementForm(order: Order, people: Person[]): SafeHtml {
 
 /** Przycisk „Dodaj do Kalendarza Google” z terminem pomiaru (otwiera formularz Google w nowej karcie). */
 function calendarButton(order: Order, workTypeName: string): SafeHtml {
-  const place = order.plot ? `${order.town}, dz. ${order.plot}` : order.town;
   const link = googleCalendarLink({
-    title: `Pomiar: ${orderLabel(order)}, ${order.town}`,
+    title: `Pomiar: ${[orderLabel(order), order.town].filter((part) => part !== '').join(', ')}`,
     date: order.measurementOn ?? '',
-    location: place,
+    location: placeText(order.town, order.plot),
     details: [
-      `Telefon: ${order.phone}`,
+      ...(order.phone ? [`Telefon: ${order.phone}`] : []),
       `Rodzaj pracy: ${workTypeName}`,
       `Zlecenie nr ${order.id} w ZGE Menedżerze`,
     ].join('\n'),
@@ -676,9 +711,13 @@ export function orderForm(
         >Nr zlecenia <small>(opcjonalnie, np. „125 podział”; na tablicy widać go jako pierwszy)</small>
         <input name="orderNumber" maxlength="${MAX_ORDER_NUMBER_LENGTH}" value="${v('orderNumber')}"
       /></label>
-      <label>Klient <input name="clientName" required value="${v('clientName')}" /></label>
-      <label>Telefon <input name="phone" required inputmode="tel" value="${v('phone')}" /></label>
-      <label>Miejscowość <input name="town" required value="${v('town')}" /></label>
+      <label
+        >Klient <small>(opcjonalnie)</small> <input name="clientName" value="${v('clientName')}"
+      /></label>
+      <label
+        >Telefon <small>(opcjonalnie)</small> <input name="phone" inputmode="tel" value="${v('phone')}"
+      /></label>
+      <label>Miejscowość <small>(opcjonalnie)</small> <input name="town" value="${v('town')}" /></label>
       <label
         >Rodzaj pracy
         <select name="workTypeId">
@@ -857,9 +896,7 @@ body { margin:0; font:17px/1.4 "Segoe UI", Inter, system-ui, sans-serif; color:v
 /* Menu boczne */
 .side { background:var(--side); color:var(--side-ink); padding:16px 12px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
 .brand { display:flex; align-items:center; gap:10px; color:#fff; margin:0 4px 20px; }
-.logo { display:inline-grid; border:2px solid #fff; padding:2px 6px 4px; line-height:1; font-weight:700; letter-spacing:.04em; flex:none; }
-.logo-top { font-size:11px; text-align:right; } .logo-zge { font-size:17px; border:2px solid #fff; padding:0 4px; justify-self:start; margin-top:3px; }
-.app-name { font-size:16px; font-weight:700; line-height:1.2; }
+.app-name { font-size:20px; font-weight:700; line-height:1.2; }
 .side nav { display:flex; flex-direction:column; gap:4px; }
 .side nav a { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px; color:var(--side-ink); text-decoration:none; font-weight:600; }
 .side nav a:hover { background:#16512f; } .side nav a.on { background:var(--side-on); color:#fff; }
@@ -998,6 +1035,10 @@ div.people { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
 .limit-change form.people > label.setting { grid-template-columns:minmax(0,1fr); }
 .limit-change .setting small, .limit-change .setting .stepper { grid-column:1; grid-row:auto; }
 .limit-change .setting .stepper { max-width:240px; margin-top:6px; }
+.notes { list-style:none; padding:0; margin:0 0 8px; } .notes li { border-left:4px solid var(--line); padding:4px 10px; margin:6px 0; }
+.notes small { color:var(--muted); display:flex; gap:6px; align-items:center; } .notes p { margin:2px 0 0; white-space:pre-wrap; }
+.muted { color:var(--muted); }
+.note-field { display:block; width:100%; font-weight:600; } .note-field textarea { display:block; width:100%; font:inherit; padding:8px; margin:4px 0 6px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
 .history { list-style:none; padding:0; font-size:15px; color:var(--muted); } .history li { display:flex; gap:8px; align-items:center; margin:3px 0; }
 .history time { font-variant-numeric:tabular-nums; white-space:nowrap; } .history li { align-items:flex-start; } .history .av { flex:none; }
 .history li.reverted { opacity:.6; } .history li.reverted s { display:flex; gap:8px; align-items:flex-start; }

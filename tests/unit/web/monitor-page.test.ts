@@ -38,6 +38,11 @@ function tile(page: string, client: string): string {
 describe('Widok na monitor (styl D)', () => {
   const page = monitorPage(ROWS, COUNTS, 60);
 
+  it('has no ZGE logo mark (uwaga z 11.12)', () => {
+    expect(page).not.toContain('class="logo"');
+    expect(page).not.toContain('GEODEZJA');
+  });
+
   it('is a full page of its own, without the side menu (nothing to click on a TV)', () => {
     expect(page).toMatch(/^<!doctype html>/);
     expect(page).toContain('widok na monitor');
