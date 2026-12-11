@@ -58,6 +58,17 @@ describe('Ustawienia: kolory i przypomnienia (ekran)', () => {
     }
   });
 
+  it('has the "Dźwięk przypomnień" section: on by default, with a test button (prośba z 11.12)', async () => {
+    const page = await settingsPage();
+    expect(page).toContain('href="#dzwiek"');
+    expect(page).toMatch(/<h3 id="dzwiek">Dźwięk przypomnień/);
+    expect(page).toMatch(
+      /<button type="button" class="secondary" id="plan-dzwiek-przelacz">\s*Dźwięk: włączony/,
+    );
+    expect(page).toMatch(/<button type="button" class="secondary" id="plan-dzwiek-test">\s*🔊 Testuj dźwięk/);
+    expect(page).toContain('pierwszym kliknięciu');
+  });
+
   it('shows the current values in editable fields with "Zapisz zmiany: osoba" buttons', async () => {
     const page = await settingsPage();
     expect(page).toContain('Kolory i przypomnienia');
