@@ -43,6 +43,8 @@ export function parsePhone(value: string): string {
 
 export function parsePrice(value: number | null): number | null {
   if (value === null) return null;
+  // Tekst, który nie jest liczbą (np. „abc”), dochodzi tu jako NaN; tego słowa użytkownik nie powinien zobaczyć.
+  if (Number.isNaN(value)) throw new Error('Nieprawidłowa cena: wpisz samą kwotę w zł, np. 1500 lub 1500,50');
   const hasAtMostTwoDecimals = Number.isInteger(Math.round(value * GROSZE_PER_PLN * 1e6) / 1e6);
   if (!Number.isFinite(value) || value < 0 || !hasAtMostTwoDecimals) {
     throw new Error(`Nieprawidłowa cena: ${value} (podaj kwotę w zł, najwyżej 2 miejsca po przecinku)`);

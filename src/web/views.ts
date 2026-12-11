@@ -941,6 +941,8 @@ const STYLES = `
   --red:#fee2e2; --red-ink:#b91c1c; --red-bar:#dc2626; --shadow:0 1px 3px rgba(0,0,0,.08); }
 * { box-sizing:border-box; }
 body { margin:0; font:17px/1.4 "Segoe UI", Inter, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+/* Długi tekst bez spacji (adres e-mail, link) łamie się zamiast rozpychać stronę w bok. */
+h1, h2, .facts dd, .notes li { overflow-wrap:anywhere; }
 .app { display:grid; grid-template-columns:210px minmax(0,1fr); min-height:100vh; }
 /* Menu boczne */
 .side { background:var(--side); color:var(--side-ink); padding:16px 12px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
@@ -1072,7 +1074,8 @@ td .assignee { display:flex; margin:4px 0 0; }
 .default-submit { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .wt-name { display:block; font-weight:600; margin:10px 0; } .wt-name input { display:block; width:100%; font:inherit; padding:8px; margin-top:4px; border:1px solid #d1d5db; border-radius:10px; }
 .steps-editor { box-shadow:none; } .steps-editor input, .steps-editor select { font:inherit; padding:6px; border:1px solid #d1d5db; border-radius:8px; width:100%; }
-.steps-editor input.limit { width:64px; text-align:right; border:1px solid #d1d5db; border-radius:10px; padding:6px 8px; font:inherit; } .steps-editor .step-btn { width:34px; } .steps-editor select { width:auto; } .steps-editor td { vertical-align:middle; padding:6px 8px; background:#fff !important; } .steps-editor .center { text-align:center; }
+.steps-editor input.limit { width:64px; text-align:right; border:1px solid #d1d5db; border-radius:10px; padding:6px 8px; font:inherit; } .steps-editor .step-btn { width:34px; } .steps-editor select { width:auto; } .steps-editor input[name^=stepName] { min-width:140px; }
+.table-scroll { overflow-x:auto; } .steps-editor td { vertical-align:middle; padding:6px 8px; background:#fff !important; } .steps-editor .center { text-align:center; }
 .steps-editor input[type=radio] { width:22px; height:22px; accent-color:var(--brand); }
 .steps-editor tbody tr { cursor:default; }
 .order-buttons { white-space:nowrap; } .order-buttons button { background:#eef0f3; margin-right:2px; } .order-buttons button.danger { background:var(--red); }
