@@ -9,6 +9,7 @@ import { BackupScheduler } from './backup/backup-scheduler.js';
 import { GoogleOAuth, FileTokenStore } from './modules/calendar-sync/google-oauth.js';
 import { GoogleCalendarApi } from './modules/calendar-sync/google-calendar-api.js';
 import type { Config } from './config.js';
+import { APP_NAME } from './app-name.js';
 
 // Ustawienia z pliku .env (np. BACKUP_DIR); zmienne ustawione w systemie mają pierwszeństwo.
 const ENV_FILE = '.env';
@@ -30,7 +31,7 @@ const app = buildApp({
 });
 if (cfg.demo) seedDemo(db, warsawDate()); // tylko demo: zmyślone zlecenia w pustej bazie
 await app.listen({ port: cfg.port, host: cfg.host });
-console.log(`ZGE Menedżer: http://localhost:${cfg.port}  (dane: ${cfg.dbPath})`);
+console.log(`${APP_NAME}: http://localhost:${cfg.port}  (dane: ${cfg.dbPath})`);
 
 // Demo ma zmyślone dane, więc kopii nie robimy; prawdziwa aplikacja robi jedną kopię dziennie.
 const backups = cfg.demo

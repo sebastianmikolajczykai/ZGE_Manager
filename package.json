@@ -1,7 +1,7 @@
 {
   "name": "zge-menedzer",
   "version": "1.0.0",
-  "description": "ZGE Menedżer: żywa lista zleceń (MVP)",
+  "description": "Program Manager: żywa lista zleceń (MVP)",
   "scripts": {
     "start": "tsx src/server.ts",
     "dev": "tsx watch src/server.ts",

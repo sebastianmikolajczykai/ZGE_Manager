@@ -8,7 +8,7 @@ describe('layout (wygląd w stylu ZGE)', () => {
   it('has no ZGE logo mark any more (uwaga z 11.12), only the app name', () => {
     expect(page).not.toContain('class="logo"');
     expect(page).not.toContain('GEODEZJA');
-    expect(page).toContain('<span class="app-name">ZGE Menedżer</span>');
+    expect(page).toContain('<span class="app-name">Program Manager</span>');
   });
 
   it('uses the ZGE green (geodezja-zge.pl) and the dark green side menu of design C', () => {

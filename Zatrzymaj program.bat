@@ -1,5 +1,5 @@
 @echo off
-rem Zatrzymuje dzialajacego ZGE Menedzera (np. przed przywroceniem kopii bazy).
+rem Zatrzymuje dzialajacy Program Manager (np. przed przywroceniem kopii bazy).
 setlocal
 if not defined PORT set "PORT=3000"
 set "ZNALEZIONO="
@@ -7,7 +7,7 @@ for /f "tokens=5" %%p in ('netstat -ano ^| findstr "LISTENING" ^| findstr /c:"12
   taskkill /PID %%p /T /F >nul 2>nul
   set "ZNALEZIONO=1"
 )
-if defined ZNALEZIONO (echo ZGE Menedzer zostal zatrzymany.) else (echo ZGE Menedzer nie byl uruchomiony.)
-rem Okno zamyka sie samo po 5 sekundach (np. po kliknieciu ikonki "ZGE zamknij").
+if defined ZNALEZIONO (echo Program Manager zostal zatrzymany.) else (echo Program Manager nie byl uruchomiony.)
+rem Okno zamyka sie samo po 5 sekundach (np. po kliknieciu ikonki "Program Manager - zamknij").
 if not defined ZGE_BEZ_PAUZY timeout /t 5 >nul
 exit /b 0

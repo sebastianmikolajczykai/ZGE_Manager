@@ -4,6 +4,7 @@ import { refreshMs, type NavCounts } from './views.js';
 import type { BoardRow } from '../modules/board/board-service.js';
 import { orderLabel } from '../modules/orders/order-label.js';
 import type { Colour } from '../modules/urgency/urgency-rules.js';
+import { APP_NAME } from '../app-name.js';
 
 /**
  * Widok na monitor (styl D): duże kafle czytelne z kilku metrów, np. na telewizorze w biurze.
@@ -24,14 +25,14 @@ export function monitorPage(rows: BoardRow[], counts: NavCounts, refreshSeconds:
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>ZGE Menedżer · monitor</title>
+        <title>${APP_NAME} · monitor</title>
         <style>
           ${TRUSTED_STYLES}
         </style>
       </head>
       <body>
         <header class="top">
-          <div class="brand">ZGE Menedżer · widok na monitor <a class="back" href="/">← Tablica</a></div>
+          <div class="brand">${APP_NAME} · widok na monitor <a class="back" href="/">← Tablica</a></div>
           <div class="clock"><span id="zegar"></span><small id="data"></small></div>
         </header>
         ${summary(rows, counts)}

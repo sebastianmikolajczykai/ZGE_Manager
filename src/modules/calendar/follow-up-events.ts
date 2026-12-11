@@ -1,6 +1,7 @@
 import type { LocalDate } from '../urgency/day-counter.js';
 import { orderLabel } from '../orders/order-label.js';
 import type { CalendarEvent } from './google-calendar-link.js';
+import { APP_NAME } from '../../app-name.js';
 
 /**
  * Przypomnienia „zadzwoń” do Kalendarza Google (oferta, zapłata). To tylko treść wydarzenia
@@ -23,7 +24,7 @@ export interface OrderForReminder {
   town: string;
 }
 
-const APP_NOTE = 'Przypomnienie z ZGE Menedżera';
+const APP_NOTE = `Przypomnienie z programu ${APP_NAME}`;
 
 export function offerCallEvent(offer: OfferForReminder, callOn: LocalDate): CalendarEvent {
   const where = offer.town ? `, ${offer.town}` : '';

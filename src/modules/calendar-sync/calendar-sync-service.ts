@@ -9,9 +9,10 @@ import {
   type TrackedEvent,
 } from './calendar-sync-repository.js';
 import { planReminders, type DueDates, type PlannedReminder, type ReminderSource } from './reminder-plan.js';
+import { APP_NAME } from '../../app-name.js';
 
 /** Nazwa osobnego kalendarza w Google; aplikacja ma dostęp tylko do niego. */
-export const CALENDAR_NAME = 'ZGE przypomnienia';
+export const CALENDAR_NAME = `${APP_NAME}: przypomnienia`;
 
 export const NOT_CONFIGURED_MESSAGE =
   'Brak kluczy Google w pliku .env (GOOGLE_CLIENT_ID i GOOGLE_CLIENT_SECRET). Instrukcja w README.';
@@ -53,7 +54,7 @@ export interface SyncResult {
 }
 
 /**
- * Synchronizacja przypomnień „Zadzwoń” z kalendarzem „ZGE przypomnienia”.
+ * Synchronizacja przypomnień „Zadzwoń” z osobnym kalendarzem CALENDAR_NAME.
  * Za każdym razem porównuje, co powinno być w kalendarzu, z tym, co aplikacja tam założyła:
  * brakujące dodaje, zmienione przesuwa, zamknięte usuwa. Błąd nie psuje aplikacji: zostaje zapisany
  * jako czytelny komunikat, a następna synchronizacja próbuje od nowa.
@@ -213,7 +214,7 @@ export class CalendarSyncService {
   }
 }
 
-/** Kalendarz „ZGE przypomnienia” usunięty ręcznie w Google. */
+/** Kalendarz przypomnień usunięty ręcznie w Google. */
 class CalendarRemovedError extends Error {
   constructor() {
     super(
