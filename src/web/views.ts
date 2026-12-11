@@ -21,6 +21,7 @@ import {
   STATUS_ICON,
   statusChip,
 } from './view-helpers.js';
+import { PLAN_REMINDER_BAR, PLAN_REMINDER_SCRIPT, PLAN_STYLES } from './plan-views.js';
 import { THEME_STYLES, themeToggle, TRUSTED_THEME_SCRIPT } from './theme.js';
 import type { BoardRow } from '../modules/board/board-service.js';
 import type { HistoryEntry, Order, OrderStep } from '../modules/orders/order-service.js';
@@ -39,6 +40,8 @@ export interface NavCounts {
   offersToCall: number;
   /** Niezapłacone na czerwono: trzeba przypomnieć o zapłacie. */
   unpaidToRemind: number;
+  /** Pozycje „Planu na dziś” jeszcze do zrobienia. */
+  planOpen?: number;
 }
 export const NO_COUNTS: NavCounts = { offersToCall: 0, unpaidToRemind: 0 };
 
@@ -82,7 +85,7 @@ export function layout(
       <body>
         <div class="app">
           ${sideMenu(counts, refreshSeconds)}
-          <main>${body}</main>
+          <main>${PLAN_REMINDER_BAR}${body}</main>
         </div>
         ${confirmDialog(confirmActions)}
         <script>
@@ -122,7 +125,8 @@ function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
     </div>
     <nav>
       <a class="add" href="/zlecenia/nowe">+ Dodaj zlecenie</a>
-      ${link('/', '🗂', 'Tablica')} ${link('/oferty', '📨', 'Oferty', counts.offersToCall)}
+      ${link('/plan', '📋', 'Plan na dziś', counts.planOpen ?? 0)} ${link('/', '🗂', 'Tablica')}
+      ${link('/oferty', '📨', 'Oferty', counts.offersToCall)}
       ${link('/niezaplacone', '💰', 'Niezapłacone', counts.unpaidToRemind)}
       ${link('/statystyki', '📊', 'Statystyki')} ${link('/ustawienia', '⚙', 'Ustawienia')}
     </nav>
@@ -1144,10 +1148,10 @@ dialog#potwierdz::backdrop { background:rgba(15,61,36,.55); }
 `;
 
 // Stałe napisane w kodzie (bez danych od użytkownika), więc wstawiamy je bez zamiany znaków.
-const TRUSTED_STYLES = new SafeHtml(STYLES + THEME_STYLES);
+const TRUSTED_STYLES = new SafeHtml(STYLES + THEME_STYLES + PLAN_STYLES);
 /** Skrypt strony; jedyna zmienna to liczba sekund (sprawdzona liczba całkowita z Ustawień). */
 function trustedScript(refreshSeconds: number): SafeHtml {
-  return new SafeHtml(`var REFRESH_MS = ${refreshMs(refreshSeconds)};${PAGE_SCRIPT}`);
+  return new SafeHtml(`var REFRESH_MS = ${refreshMs(refreshSeconds)};${PAGE_SCRIPT}${PLAN_REMINDER_SCRIPT}`);
 }
 
 /** Sekundy z Ustawień → milisekundy dla skryptu; tylko dodatnia liczba całkowita trafia do strony. */

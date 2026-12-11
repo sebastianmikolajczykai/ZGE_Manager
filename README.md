@@ -16,16 +16,21 @@ Robi się to raz. Potrzebny jest internet (tylko przy pierwszym uruchomieniu).
 2. **Skopiuj folder aplikacji** na laptopa (z GitHuba: „Code” → „Download ZIP”, potem rozpakuj), np. do `C:\ZGE Menedżer`. Nie wkładaj go do OneDrive (baza w trakcie pracy nie lubi synchronizacji).
 3. **Kliknij dwa razy `Uruchom ZGE.bat`**. Za pierwszym razem instalacja potrwa kilka minut, potem otworzy się przeglądarka z aplikacją.
 4. **Kliknij dwa razy `Włącz autostart.bat`**. Od teraz aplikacja uruchomi się sama po włączeniu komputera.
-5. **Ustaw folder na kopie** (zalecane, patrz niżej).
+5. **Kliknij dwa razy `Utwórz ikonki na pulpicie.bat`**. Na pulpicie pojawią się ikonki „ZGE Menedzer” (uruchom) i „ZGE uruchom ponownie”.
+6. **Ustaw folder na kopie** (zalecane, patrz niżej).
 
 Na pasku zadań pojawi się zminimalizowane okno „ZGE Menedzer - nie zamykaj tego okna”. To jest działająca aplikacja: zamknięcie tego okna ją wyłącza.
 
-| Plik                   | Co robi                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `Uruchom ZGE.bat`      | Uruchamia aplikację i otwiera przeglądarkę (gdy już działa: tylko otwiera przeglądarkę) |
-| `Zatrzymaj ZGE.bat`    | Wyłącza aplikację                                                                       |
-| `Włącz autostart.bat`  | Aplikacja startuje sama po włączeniu komputera                                          |
-| `Wyłącz autostart.bat` | Cofa autostart (aplikacja dalej działa po kliknięciu `Uruchom ZGE.bat`)                 |
+| Plik                            | Co robi                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Uruchom ZGE.bat`               | Uruchamia aplikację i otwiera przeglądarkę (gdy już działa: tylko otwiera przeglądarkę)     |
+| `Zatrzymaj ZGE.bat`             | Wyłącza aplikację                                                                           |
+| `Włącz autostart.bat`           | Aplikacja startuje sama po włączeniu komputera                                              |
+| `Wyłącz autostart.bat`          | Cofa autostart (aplikacja dalej działa po kliknięciu `Uruchom ZGE.bat`)                     |
+| `Uruchom ponownie ZGE.bat`      | Gdy program się zawiesi albo wyłączy: zamyka go i uruchamia od nowa, bez restartu komputera |
+| `Utwórz ikonki na pulpicie.bat` | Ikonki na pulpicie: „ZGE Menedzer” i „ZGE uruchom ponownie”                                 |
+
+**Program się zawiesił albo zniknął?** Kliknij ikonkę „ZGE uruchom ponownie” na pulpicie (albo `Uruchom ponownie ZGE.bat`). Restart komputera nie jest potrzebny.
 
 Gdy aplikacja nie wstaje, przyczyna jest zapisana w pliku `dane\serwer.log`.
 

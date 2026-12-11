@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +81,26 @@ describe.runIf(process.platform === 'win32')('pliki Windows: uruchomienie, kopia
     },
     STARTUP_TIMEOUT_MS,
   );
+
+  it(
+    '"Uruchom ponownie ZGE" restarts a running app and also starts one that was not running (uwaga z 11.12)',
+    async () => {
+      expectSuccess('Uruchom ponownie ZGE.bat', env); // nie działała: po prostu startuje
+      expect(await isRunning()).toBe(true);
+      expectSuccess('Uruchom ponownie ZGE.bat', env); // działała: zamyka i startuje od nowa
+      expect(await isRunning()).toBe(true);
+      expectSuccess('Zatrzymaj ZGE.bat', env);
+      expect(await isRunning()).toBe(false);
+    },
+    STARTUP_TIMEOUT_MS * 2,
+  );
+
+  it('"Utwórz ikonki na pulpicie" puts the start and restart icons on the desktop', () => {
+    const desktop = path.join(dir, 'Pulpit');
+    mkdirSync(desktop);
+    expectSuccess('Utwórz ikonki na pulpicie.bat', { ...env, ZGE_PULPIT: desktop });
+    expect(readdirSync(desktop).sort()).toEqual(['ZGE Menedzer.lnk', 'ZGE uruchom ponownie.lnk']);
+  }, 60_000);
 
   it('"Włącz autostart" adds a shortcut to Windows startup and "Wyłącz autostart" removes it', () => {
     const shortcut = path.join(

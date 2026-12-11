@@ -4,6 +4,7 @@ import { OrderService } from '../modules/orders/order-service.js';
 import { PeopleRepository } from '../modules/people/people-repository.js';
 import { WorkTypeRepository } from '../modules/work-types/work-type-repository.js';
 import { OfferService } from '../modules/offers/offer-service.js';
+import { PlanService } from '../modules/plan/plan-service.js';
 import { UrgencyRules, DEFAULT_URGENCY_SETTINGS } from '../modules/urgency/urgency-rules.js';
 
 /**
@@ -222,6 +223,9 @@ export function seedDemo(db: AppDatabase, today: LocalDate): void {
     }
   });
 
+  const plan = new PlanService(db, () => today);
+  DEMO_PLAN.forEach((text, n) => plan.add(text, n === 0 ? person(1) : ''));
+
   const offers = new OfferService(db, () => clock, new UrgencyRules(DEFAULT_URGENCY_SETTINGS));
   DEMO_OFFERS.forEach((demo, n) => {
     clock = today;
@@ -244,6 +248,12 @@ export function seedDemo(db: AppDatabase, today: LocalDate): void {
     }
   });
 }
+
+/** Przykładowe pozycje „Planu na dziś”. */
+const DEMO_PLAN: readonly string[] = [
+  'Zadzwonić do starostwa w sprawie 110 podział (przykład)',
+  'Odebrać mapy z PODGiK (przykład)',
+];
 
 function hasAnyOrder(db: AppDatabase): boolean {
   return db.connection.prepare('SELECT 1 FROM orders LIMIT 1').get() !== undefined;

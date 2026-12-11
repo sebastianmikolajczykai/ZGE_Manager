@@ -12,6 +12,7 @@ import { DEFAULT_WORK_TYPES } from './modules/work-types/default-work-types.js';
 import { WorkTypeAdmin } from './modules/work-types/work-type-admin.js';
 import { OrderService } from './modules/orders/order-service.js';
 import { OrderNotes } from './modules/orders/order-notes.js';
+import { PlanService } from './modules/plan/plan-service.js';
 import { BoardService } from './modules/board/board-service.js';
 import { PeopleRepository } from './modules/people/people-repository.js';
 import { OfferService } from './modules/offers/offer-service.js';
@@ -80,12 +81,14 @@ export function buildApp({
     today,
     appUrl,
   });
+  const plan = new PlanService(db, today);
   const isRed = (row: { urgency: { colour: string } }) => row.urgency.colour === 'red';
   const pages = new PageRenderer(
     () => settings.get().refreshSeconds,
     () => ({
       offersToCall: offers.rows().filter(isRed).length,
       unpaidToRemind: payments.rows().filter(isRed).length,
+      planOpen: plan.openCount(),
     }),
     () => settings.get().confirmActions,
     () => calendarBanner(calendarSync.status()),
@@ -103,6 +106,7 @@ export function buildApp({
   registerRoutes(app, {
     orders,
     notes: new OrderNotes(db, today),
+    plan,
     board,
     people,
     workTypes,
