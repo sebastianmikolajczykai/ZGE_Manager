@@ -29,6 +29,7 @@ import type { Person } from '../modules/people/people-repository.js';
 import type { WorkType } from '../modules/work-types/work-type-repository.js';
 import type { Colour, Urgency } from '../modules/urgency/urgency-rules.js';
 import { APP_NAME } from '../app-name.js';
+import { APP_FAVICON, APP_ICON } from './app-icon.js';
 
 /** Domyślnie co ile sekund odświeżać listy (zmienia się w Ustawieniach). */
 const DEFAULT_REFRESH_SECONDS = 60;
@@ -76,6 +77,7 @@ export function layout(
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>${title}</title>
+        ${APP_FAVICON}
         <style>
           ${TRUSTED_STYLES}
         </style>
@@ -113,7 +115,7 @@ function confirmDialog(all: boolean): SafeHtml {
   </dialog>`;
 }
 
-/** Menu boczne: nazwa programu (bez logo firmy od 11.12.2026), żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
+/** Menu boczne: znak i nazwa programu (bez logo firmy od 11.12.2026), żółty przycisk „+ Dodaj zlecenie”, zakładki z licznikami. */
 function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
   const link = (href: string, icon: string, label: string, badge = 0) =>
     html`<a href="${href}"
@@ -122,6 +124,7 @@ function sideMenu(counts: NavCounts, refreshSeconds: number): SafeHtml {
     >`;
   return html`<aside class="side">
     <div class="brand">
+      ${APP_ICON}
       <span class="app-name">${APP_NAME}</span>
     </div>
     <nav>
@@ -947,6 +950,7 @@ h1, h2, .facts dd, .notes li { overflow-wrap:anywhere; }
 /* Menu boczne */
 .side { background:var(--side); color:var(--side-ink); padding:16px 12px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
 .brand { display:flex; align-items:center; gap:10px; color:#fff; margin:0 4px 20px; }
+.app-icon { flex:none; }
 .app-name { font-size:20px; font-weight:700; line-height:1.2; }
 .side nav { display:flex; flex-direction:column; gap:4px; }
 .side nav a { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px; color:var(--side-ink); text-decoration:none; font-weight:600; }
